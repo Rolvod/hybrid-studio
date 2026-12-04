@@ -1,0 +1,4 @@
+const {app,BrowserWindow,ipcMain}=require('electron');const {spawn}=require('child_process');const path=require('path');let child;
+app.whenReady().then(()=>{const w=new BrowserWindow({width:1440,height:900,webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false}});w.loadFile('index.html');});
+app.on('window-all-closed',()=>{child?.kill();app.quit()});
+ipcMain.handle('run',(e,code)=>{if(child)return false;const sender=e.sender;child=spawn(process.platform==='win32'?'python':'python3',['-u','-c',code],{windowsHide:true});child.stdout.on('data',d=>sender.send('output',d.toString()));child.stderr.on('data',d=>sender.send('output',d.toString()));child.on('error',err=>sender.send('output',err.message+'\n'));child.on('close',c=>{child=null;sender.send('output',`\n[exit ${c}]\n`);sender.send('done')});return true});ipcMain.on('stdin',(_,s)=>child?.stdin.write(s+'\n'));ipcMain.on('stop',()=>child?.kill());

@@ -1,0 +1,1 @@
+const {contextBridge,ipcRenderer}=require('electron');contextBridge.exposeInMainWorld('studio',{run:c=>ipcRenderer.invoke('run',c),input:s=>ipcRenderer.send('stdin',s),stop:()=>ipcRenderer.send('stop'),output:f=>ipcRenderer.on('output',(_,s)=>f(s)),done:f=>ipcRenderer.on('done',()=>f())});
