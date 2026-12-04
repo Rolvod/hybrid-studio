@@ -44,3 +44,7 @@ Linux x86_64 (в том числе Celeron без AVX): `bash install-linux.sh`,
 
 ## 0.7 Deep Context
 Linux x64: `bash install-linux.sh`, then `npm start`. Start also attempts installation if the binary is absent. Existing project JSON format unchanged. New toolbar wraps one selected statement, collapses, duplicates, and renames global variables. Search supports composite print length/sum/min/max for named global variables. Structure panel and syntax coloring; usage-based search tie breaking; runtime error explanations. Type inference and code cleanup remain conservative. Full function extraction and arbitrary operation replacement are not implemented. GUI runtime testing required.
+
+## 0.8 JAVASCRIPT INVASION
+
+Кнопка JavaScript → открывает отдельный языковой режим, Python → возвращает обратно. Автосохранения независимы. JavaScript использует стандартный генератор Blockly и собственные блоки для массивов, строк, объектов, Math, консоли, ввода и require. Ctrl+Space открывает поиск с выбором свободного соединения. Экспорт main.js; запуск в отдельном процессе Electron в режиме Node.js. Запускайте только доверенный код: он имеет права локального пользователя. Сторонние npm-пакеты не устанавливаются автоматически. Python сохраняет прежний интерфейс и возможности. Полная унификация контекстного движка, DOM, браузерный предпросмотр и SDK библиотек пока не реализованы. Проверка без Electron: node test-js.cjs.
