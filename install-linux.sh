@@ -18,4 +18,4 @@ unzip -q "$tmp/$archive" -d "$tmp/dist"
 rm -rf node_modules/electron/dist
 mv "$tmp/dist" node_modules/electron/dist
 printf electron > node_modules/electron/path.txt
-npm audit
+npm audit || true

@@ -1,9 +1,9 @@
 {
   "name": "hybrid-studio",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "main": "main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "node launch.js"
   },
   "dependencies": {
     "blockly": "12.5.1"
