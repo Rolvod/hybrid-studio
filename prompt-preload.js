@@ -1,0 +1,1 @@
+const {contextBridge,ipcRenderer}=require('electron');contextBridge.exposeInMainWorld('promptBridge',{init:fn=>{ipcRenderer.once('prompt-data',(_,m,v)=>fn(m,v));ipcRenderer.send('prompt-ready');},submit:v=>ipcRenderer.send('prompt-submit',v)});

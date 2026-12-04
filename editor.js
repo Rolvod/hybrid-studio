@@ -1,32 +1,13 @@
 const $=id=>document.getElementById(id);
 const G=python.pythonGenerator, O=python.Order;
 if (Blockly.Msg && Blockly.Msg.LANG === undefined) { /* locale loaded by script */ }
-// Electron does not implement window.prompt. Use Blockly's dialog adapter.
-Blockly.dialog.setPrompt((message, defaultValue, callback) => {
- // Wait until Blockly finishes handling the toolbox click and restores focus.
- setTimeout(() => {
- const dialog = document.createElement('dialog');
- dialog.style.cssText = 'background:#202735;color:#e5eaf4;border:1px solid #46536a;border-radius:12px;padding:22px;min-width:320px';
- const form = document.createElement('form'); form.style.cssText='display:flex;flex-direction:column;gap:12px';
- const label = document.createElement('label'); label.textContent=message;
- const input = document.createElement('input'); input.type='text'; input.autofocus=true; input.value=defaultValue ?? ''; input.style.width='100%'; label.append(document.createElement('br'),input);
- const actions=document.createElement('div'); actions.style.cssText='display:flex;justify-content:flex-end;gap:8px';
- const cancel=document.createElement('button'); cancel.type='button'; cancel.textContent='Отмена';
- const ok=document.createElement('button'); ok.type='submit'; ok.textContent='OK';
- actions.append(cancel,ok); form.append(label,actions); dialog.append(form); document.body.append(dialog);
- // Keep Blockly's document-level shortcuts and pointer handlers out of the dialog.
- for(const type of ['keydown','keyup','keypress','pointerdown','pointerup','mousedown','mouseup','click','dblclick','touchstart','touchend','contextmenu','wheel']) {
-   dialog.addEventListener(type,e=>e.stopPropagation());
- }
- let finished=false;
- function finish(value){if(finished)return;finished=true;dialog.close();dialog.remove();setTimeout(()=>callback(value),0);}
- form.addEventListener('submit',e=>{e.preventDefault();finish(input.value);});
- cancel.onclick=()=>finish(null); dialog.addEventListener('cancel',e=>{e.preventDefault();finish(null);});
- input.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();finish(null);}});
- dialog.showModal();
- requestAnimationFrame(()=>{if(!finished){input.focus({preventScroll:true});input.select();}});
- },0);
-});
+// Native Electron dialogs keep Blockly and Chromium modal focus separate.
+const ask = async (message, value='') => window.studio ? studio.prompt(message,value) : window.prompt(message,value);
+const confirmAction = async message => window.studio ? studio.confirm(message) : window.confirm(message);
+const notify = async message => window.studio ? studio.alert(message) : window.alert(message);
+Blockly.dialog.setPrompt((message,value,callback)=>{ask(message,value).then(callback,()=>callback(null));});
+Blockly.dialog.setConfirm((message,callback)=>{confirmAction(message).then(callback,()=>callback(false));});
+Blockly.dialog.setAlert((message,callback)=>{notify(message).finally(()=>callback?.());});
 const specs=[];
 function add(cat,type,label,args,output,code,keywords=''){
  const colour=({Переменные:35,Математика:135,Логика:65,Циклы:165,Строки:260,Списки:320,Функции:285,Ввод:210,Словари:300,Файлы:190,Библиотеки:220,Дополнительно:0,'Локальные переменные':35,'Множества и кортежи':175,'Встроенные функции':115,'Исключения':15})[cat]??210;
@@ -133,9 +114,9 @@ function update(){if(!loading)localStorage.setItem('hybrid-v2',JSON.stringify(Bl
 ws.addChangeListener(e=>{if(!e.isUiEvent)update();scopeInfo()});new ResizeObserver(()=>Blockly.svgResize(ws)).observe($('canvas'));
 function load(data){if(data.root)throw Error('Проект 0.1: откройте старую версию и экспортируйте Python. Автоматический перенос пока не поддерживается.');loading=true;try{Blockly.serialization.workspaces.load(data.workspace||data,ws)}finally{loading=false;update()}}
 function dl(name,data){const u=URL.createObjectURL(new Blob([data]));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-$('save').onclick=()=>dl('project.hybrid.json',JSON.stringify({version:2,workspace:Blockly.serialization.workspaces.save(ws)},null,2));$('export').onclick=()=>dl('main.py',code());$('open').onclick=()=>$('file').click();$('file').onchange=async e=>{try{if(e.target.files[0])load(JSON.parse(await e.target.files[0].text()))}catch(err){alert(err.message)}e.target.value=''};$('new').onclick=()=>{if(confirm('Очистить проект?'))ws.clear()};$('undo').onclick=()=>ws.undo(false);$('redo').onclick=()=>ws.undo(true);$('copy').onclick=()=>navigator.clipboard.writeText(code());
+$('save').onclick=()=>dl('project.hybrid.json',JSON.stringify({version:2,workspace:Blockly.serialization.workspaces.save(ws)},null,2));$('export').onclick=()=>dl('main.py',code());$('open').onclick=()=>$('file').click();$('file').onchange=async e=>{try{if(e.target.files[0])load(JSON.parse(await e.target.files[0].text()))}catch(err){await notify(err.message)}e.target.value=''};$('new').onclick=async()=>{if(await confirmAction('Очистить проект?')){load({blocks:{languageVersion:0,blocks:[]}});ws.clearUndo();}};$('undo').onclick=()=>ws.undo(false);$('redo').onclick=()=>ws.undo(true);$('copy').onclick=()=>navigator.clipboard.writeText(code());
 const searchBuiltin=[['controls_if','если иначе elif условие'],['logic_compare','сравнить равно больше меньше'],['logic_operation','и или and or'],['variables_get','получить переменную'],['variables_set','присвоить переменной'],['math_number','число'],['text','текст строка'],['lists_create_with','создать список'],['procedures_defreturn','создать функцию результат'],['procedures_defnoreturn','создать функцию'],['controls_repeat_ext','повторить цикл'],['controls_whileUntil','пока while'],['controls_for','цикл счетчик'],['controls_flow_statements','прервать продолжить break continue']].map(([type,label])=>({type,label,keywords:''}));
 $('search').oninput=()=>{const q=$('search').value.trim().toLowerCase();$('results').replaceChildren();if(!q)return;for(const d of [...specs,...searchBuiltin].filter(d=>q.split(/\s+/).every(word=>(d.label+' '+d.keywords+' '+d.type).toLowerCase().replace(/ё/g,'е').includes(word.replace(/ё/g,'е'))))){const b=document.createElement('button');b.textContent=d.label.replace(/%\d+/g,'□');b.title=d.keywords||d.label;b.onclick=()=>{const block=ws.newBlock(d.type);block.initSvg();block.render();const m=ws.getMetrics();block.moveBy((m.viewLeft||0)/ws.scale+35,(m.viewTop||0)/ws.scale+35);block.select();update()};$('results').append(b)}};$('clearSearch').onclick=()=>{$('search').value='';$('search').oninput()};
 const out=s=>{$('terminal').textContent+=s;$('terminal').scrollTop=$('terminal').scrollHeight};$('run').onclick=async()=>{if(!window.studio)return out('\nЗапустите Electron.\n');$('terminal').textContent='';$('run').disabled=true;try{if(!await studio.run(code()))$('run').disabled=false}catch(e){out(e.message);$('run').disabled=false}};$('stop').onclick=()=>window.studio?.stop();$('stdin').onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input');window.studio?.input(i.value);out(i.value+'\n');i.value=''};window.studio?.output(out);window.studio?.done(()=>$('run').disabled=false);
-$('demo').onclick=()=>{if(!confirm('Заменить текущий проект примером?'))return;load({blocks:{languageVersion:0,blocks:[{type:'hs_print',x:40,y:40,inputs:{X:{block:{type:'hs_math',fields:{OP:'+'},inputs:{A:{block:{type:'math_number',fields:{NUM:14}}},B:{block:{type:'math_number',fields:{NUM:68}}}}}}}}]}})};
+$('demo').onclick=async()=>{if(!await confirmAction('Заменить текущий проект примером?'))return;load({blocks:{languageVersion:0,blocks:[{type:'hs_print',x:40,y:40,inputs:{X:{block:{type:'hs_math',fields:{OP:'+'},inputs:{A:{block:{type:'math_number',fields:{NUM:14}}},B:{block:{type:'math_number',fields:{NUM:68}}}}}}}}]}})};
 try{const old=localStorage.getItem('hybrid-v2');if(old)load(JSON.parse(old));}catch(e){out('\n'+e.message)}update();scopeInfo();
