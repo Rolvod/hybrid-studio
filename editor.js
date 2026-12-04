@@ -66,8 +66,28 @@ add('Файлы','hs_read','прочитать текст файла %1',[V('X')
 add('Файлы','hs_write','записать текст %1 в файл %2',[V('X'),V('Y')],false,v=>{G.definitions_['pathlib']='from pathlib import Path';return `Path(${v('Y','"file.txt"')}).write_text(str(${v('X')}), encoding="utf-8")`},'write файл');
 add('Дополнительно','hs_raw','Python команда %1',[F('CODE','pass')],false,(v,f)=>f('CODE'),'ручной код');
 add('Дополнительно','hs_expr','Python выражение %1',[F('CODE','None')],true,(v,f)=>`(${f('CODE')})`,'ручной код');
+// Local variables are deliberately not registered in Blockly's global variable map.
+const localTypes=['hs_local_set','hs_local_get','hs_local_change'];
+function localName(b){
+ let p=b.getSurroundParent();
+ while(p && !['procedures_defreturn','procedures_defnoreturn'].includes(p.type))p=p.getSurroundParent();
+ if(!p)throw Error('Локальные переменные можно использовать только внутри функции.');
+ const n=b.getFieldValue('NAME').trim();
+ if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(n)||'False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' ').includes(n))throw Error('Недопустимое имя локальной переменной: '+n);
+ // Parameters already have names allocated by the Python generator.
+ const args=p.getVars?.()||[];
+ const idx=args.indexOf(n);
+ if(idx>=0){const model=p.getVarModels?.()[idx];if(model)return G.getVariableName(model.getId());}
+ return n;
+}
+add('Локальные переменные','hs_local_set','локальная %1 = %2',[F('NAME','s'),V('X')],false,()=>'', 'создать внутреннюю переменную local');
+add('Локальные переменные','hs_local_get','локальная %1',[F('NAME','s')],true,()=>'', 'получить внутреннюю переменную local');
+add('Локальные переменные','hs_local_change','локальная %1 %2 %3',[F('NAME','s'),D('OP',[['прибавить','+='],['отнять','-='],['умножить','*='],['разделить','/=']]),V('X')],false,()=>'', 'изменить внутреннюю переменную local');
+G.forBlock.hs_local_set=(b,g)=>`${localName(b)} = ${g.valueToCode(b,'X',O.NONE)||'None'}\n`;
+G.forBlock.hs_local_get=(b,g)=>[localName(b),O.ATOMIC];
+G.forBlock.hs_local_change=(b,g)=>`${localName(b)} ${b.getFieldValue('OP')} ${g.valueToCode(b,'X',O.NONE)||'0'}\n`;
 const builtin={Математика:['math_number','math_arithmetic','math_single','math_round','math_number_property'],Логика:['controls_if','logic_compare','logic_operation','logic_negate','logic_boolean','logic_null'],Циклы:['controls_repeat_ext','controls_whileUntil','controls_for','controls_flow_statements'],Строки:['text','text_join','text_length','text_isEmpty'],Списки:['lists_create_with','lists_repeat','lists_length','lists_isEmpty','lists_getIndex','lists_setIndex']};
-const cats=['Переменные','Ввод','Математика','Логика','Циклы','Строки','Списки','Словари','Функции','Файлы','Библиотеки','Дополнительно'];
+const cats=['Переменные','Локальные переменные','Ввод','Математика','Логика','Циклы','Строки','Списки','Словари','Функции','Файлы','Библиотеки','Дополнительно'];
 const toolbox={kind:'categoryToolbox',contents:cats.map(c=>({kind:'category',name:c,...(c==='Переменные'?{custom:'VARIABLE'}:c==='Функции'?{custom:'PROCEDURE'}:{contents:[...(builtin[c]||[]),...specs.filter(x=>x.cat===c).map(x=>x.type)].map(type=>({kind:'block',type}))})})),};
 // Custom dynamic categories retain Blockly's variable/function discovery.
 toolbox.contents.splice(1,0,{kind:'category',name:'Изменение переменных',contents:[{kind:'block',type:'hs_change'}]});
@@ -75,7 +95,7 @@ toolbox.contents.splice(toolbox.contents.length-3,0,{kind:'category',name:'Во�
 const theme=Blockly.Theme.defineTheme('hybrid',{base:Blockly.Themes.Classic,componentStyles:{workspaceBackgroundColour:'#171d28',toolboxBackgroundColour:'#242c3a',toolboxForegroundColour:'#e5eaf4',flyoutBackgroundColour:'#303a4a',flyoutForegroundColour:'#fff',scrollbarColour:'#67758a',insertionMarkerColour:'#fff',insertionMarkerOpacity:.35}});
 const ws=Blockly.inject('canvas',{toolbox,theme,oneBasedIndex:false,trashcan:true,zoom:{controls:true,wheel:true,startScale:.9,maxScale:2,minScale:.3},move:{scrollbars:true,drag:true,wheel:false},grid:{spacing:24,length:2,colour:'#354155',snap:false}});
 const code=()=>G.workspaceToCode(ws);let loading=false;
-function update(){try{$('code').textContent=code();$('status').textContent='';if(!loading)localStorage.setItem('hybrid-v2',JSON.stringify(Blockly.serialization.workspaces.save(ws)))}catch(e){$('status').textContent=e.message}}
+function update(){if(!loading)localStorage.setItem('hybrid-v2',JSON.stringify(Blockly.serialization.workspaces.save(ws)));try{$('code').textContent=code();$('status').textContent='';if(!loading)localStorage.setItem('hybrid-v2',JSON.stringify(Blockly.serialization.workspaces.save(ws)))}catch(e){$('status').textContent=e.message;$('code').textContent='';}}
 ws.addChangeListener(e=>{if(!e.isUiEvent)update()});new ResizeObserver(()=>Blockly.svgResize(ws)).observe($('canvas'));
 function load(data){if(data.root)throw Error('Проект 0.1: откройте старую версию и экспортируйте Python. Автоматический перенос пока не поддерживается.');loading=true;try{Blockly.serialization.workspaces.load(data.workspace||data,ws)}finally{loading=false;update()}}
 function dl(name,data){const u=URL.createObjectURL(new Blob([data]));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
