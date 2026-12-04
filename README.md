@@ -32,3 +32,7 @@ npm start
 
 ## 0.2.3
 Категория «Локальные переменные»: присваивание, чтение, изменение внутри функции. Имена вводятся вручную (латиница, цифры, подчёркивание). Старые глобальные блоки не преобразуются автоматически. Не смешивайте глобальные и локальные блоки с одинаковым именем внутри одной функции. Автоматический список локальных имён и полноценный анализ областей видимости пока не реализованы.
+
+## 0.3.0 — THIRD VERSION
+
+Python only. 27 additional block types, including direct numeric input, collection operations, exceptions and local iteration. Select a block inside a function to see parameter/local-name suggestions; click a name to create a getter and connect it inside the function. Suggestions are not a full scope analyzer. Existing 0.2 JSON projects remain supported by the same loader; save a backup first. Global Blockly initialization remains unchanged. Search supports multiple words and е/ё. No GUI runtime test was performed.
