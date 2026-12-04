@@ -1,6 +1,23 @@
 const $=id=>document.getElementById(id);
 const G=python.pythonGenerator, O=python.Order;
 if (Blockly.Msg && Blockly.Msg.LANG === undefined) { /* locale loaded by script */ }
+// Electron does not implement window.prompt. Use Blockly's dialog adapter.
+Blockly.dialog.setPrompt((message, defaultValue, callback) => {
+ const dialog = document.createElement('dialog');
+ dialog.style.cssText = 'background:#202735;color:#e5eaf4;border:1px solid #46536a;border-radius:12px;padding:22px;min-width:320px';
+ const form = document.createElement('form'); form.style.cssText='display:flex;flex-direction:column;gap:12px';
+ const label = document.createElement('label'); label.textContent=message;
+ const input = document.createElement('input'); input.value=defaultValue ?? ''; label.append(document.createElement('br'),input);
+ const actions=document.createElement('div'); actions.style.cssText='display:flex;justify-content:flex-end;gap:8px';
+ const cancel=document.createElement('button'); cancel.type='button'; cancel.textContent='Отмена';
+ const ok=document.createElement('button'); ok.type='submit'; ok.textContent='OK';
+ actions.append(cancel,ok); form.append(label,actions); dialog.append(form); document.body.append(dialog);
+ let finished=false;
+ function finish(value){if(finished)return;finished=true;dialog.close();dialog.remove();callback(value);}
+ form.addEventListener('submit',e=>{e.preventDefault();finish(input.value);});
+ cancel.onclick=()=>finish(null); dialog.addEventListener('cancel',e=>{e.preventDefault();finish(null);});
+ dialog.showModal(); input.focus(); input.select();
+});
 const specs=[];
 function add(cat,type,label,args,output,code,keywords=''){
  const colour=({Переменные:35,Математика:135,Логика:65,Циклы:165,Строки:260,Списки:320,Функции:285,Ввод:210,Словари:300,Файлы:190,Библиотеки:220,Дополнительно:0})[cat]||210;
