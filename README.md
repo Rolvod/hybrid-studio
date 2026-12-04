@@ -36,3 +36,8 @@ npm start
 ## 0.3.0 — THIRD VERSION
 
 Python only. 27 additional block types, including direct numeric input, collection operations, exceptions and local iteration. Select a block inside a function to see parameter/local-name suggestions; click a name to create a getter and connect it inside the function. Suggestions are not a full scope analyzer. Existing 0.2 JSON projects remain supported by the same loader; save a backup first. Global Blockly initialization remains unchanged. Search supports multiple words and е/ё. No GUI runtime test was performed.
+
+## 0.6 Context[KOE] First
+Linux x86_64 (в том числе Celeron без AVX): `bash install-linux.sh`, затем `npm start`. Node >=22.12, рекомендуется 24. Скрипт скачивает официальный Electron, проверяет SHA256 и распаковывает системным unzip. На других платформах: npm install, npm start. Не запускайте с sudo.
+Контекст: выберите присваивание или переменную, нажмите «Подобрать блок», «Быстрое действие» либо + у свободного разъёма. Тип определяется по предшествующим присваиваниям в цепочке, неизвестные типы не угадываются. Каталог можно скрыть. Диагностика справа предупреждает о некоторых несовместимых операциях и делении на ноль; это не полный анализ Python. Поиск ранжирует совпадения слов, без нейросети. Генератор убирает только безопасный частный случай лишней инициализации и скобки у методов списка.
+Проверка сборки: синтаксис JS и bash; GUI и установка Electron в среде пользователя не проверены. Перед обновлением экспортируйте проект в JSON. Импорт Python и пошаговый отладчик не входят в эту версию.

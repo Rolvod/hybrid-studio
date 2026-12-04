@@ -16,6 +16,7 @@ function add(cat,type,label,args,output,code,keywords=''){
  Blockly.defineBlocksWithJsonArray([def]);specs.push({cat,type,label,keywords});
  G.forBlock[type]=(b,g)=>{const v=(n,d='None')=>g.valueToCode(b,n,O.NONE)||d;const f=n=>b.getFieldValue(n);const s=n=>g.statementToCode(b,n)||'    pass\n';const name=n=>g.getVariableName(f(n));const r=code(v,f,s,name);return output?[r,O.ATOMIC]:r+'\n';};
 }
+const receiver=s=>/^[A-Za-z_][A-Za-z0-9_]*$/.test(s)?s:'('+s+')';
 const V=name=>({type:'input_value',name}), S=name=>({type:'input_statement',name}), F=(name,text)=>({type:'field_input',name,text}), D=(name,options)=>({type:'field_dropdown',name,options}), N=(name,variable='x')=>({type:'field_variable',name,variable});
 add('Переменные','hs_change','изменить %1 %2 на %3',[N('VAR'),D('OP',[['прибавить','+='],['отнять','-='],['умножить','*='],['разделить','/=']]),V('X')],false,(v,f,s,n)=>`${n('VAR')} ${f('OP')} ${v('X','0')}`,'увеличить уменьшить плюс минус +=');
 add('Ввод','hs_print','вывести %1',[V('X')],false,v=>`print(${v('X')})`,'print печать показать');
@@ -29,8 +30,8 @@ add('Циклы','hs_range','диапазон от %1 до %2 шаг %3',[V('A')
 add('Списки','hs_len','количество элементов в %1',[V('X')],true,v=>`len(${v('X','[]')})`,'длина len размер');
 add('Списки','hs_index','элемент %1 с индексом %2',[V('X'),V('I')],true,v=>`(${v('X','[]')})[${v('I','0')}]`,'индекс получить элемент');
 add('Списки','hs_setindex','в %1 по индексу %2 записать %3',[V('X'),V('I'),V('Y')],false,v=>`(${v('X','[]')})[${v('I','0')}] = ${v('Y')}`,'изменить элемент');
-add('Списки','hs_listop','в списке %1 %2 %3',[V('X'),D('OP',[['добавить','append'],['удалить значение','remove'],['расширить','extend']]),V('Y')],false,(v,f)=>`(${v('X','[]')}).${f('OP')}(${v('Y')})`,'append remove extend');
-add('Списки','hs_sort','%1 список %2',[D('OP',[['сортировать','sort'],['развернуть','reverse'],['очистить','clear']]),V('X')],false,(v,f)=>`(${v('X','[]')}).${f('OP')}()`,'sort reverse clear');
+add('Списки','hs_listop','в списке %1 %2 %3',[V('X'),D('OP',[['добавить','append'],['удалить значение','remove'],['расширить','extend']]),V('Y')],false,(v,f)=>`${receiver(v('X','[]'))}.${f('OP')}(${v('Y')})`,'append remove extend');
+add('Списки','hs_sort','%1 список %2',[D('OP',[['сортировать','sort'],['развернуть','reverse'],['очистить','clear']]),V('X')],false,(v,f)=>`${receiver(v('X','[]'))}.${f('OP')}()`,'sort reverse clear');
 add('Списки','hs_pop','удалить и получить из %1 индекс %2',[V('X'),V('I')],true,v=>`(${v('X','[]')}).pop(${v('I','-1')})`,'pop');
 add('Строки','hs_textop','%1 у текста %2',[D('OP',[['убрать пробелы','strip'],['верхний регистр','upper'],['нижний регистр','lower'],['разделить на слова','split'],['сделать заглавной','capitalize']]),V('X')],true,(v,f)=>`(${v('X','""')}).${f('OP')}()`,'strip split upper lower');
 add('Строки','hs_replace','в %1 заменить %2 на %3',[V('X'),V('A'),V('B')],true,v=>`(${v('X','""')}).replace(${v('A','""')}, ${v('B','""')})`,'replace');
@@ -50,8 +51,8 @@ add('Дополнительно','hs_expr','Python выражение %1',[F('CO
 // Local variables are deliberately not registered in Blockly's global variable map.
 const localTypes=['hs_local_set','hs_local_get','hs_local_change'];
 function localName(b){
- let p=b.getSurroundParent();
- while(p && !['procedures_defreturn','procedures_defnoreturn'].includes(p.type))p=p.getSurroundParent();
+ let p=b.getParent();
+ while(p && !['procedures_defreturn','procedures_defnoreturn'].includes(p.type))p=p.getParent();
  if(!p)throw Error('Локальные переменные можно использовать только внутри функции.');
  const n=b.getFieldValue('NAME').trim();
  if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(n)||'False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' ').includes(n))throw Error('Недопустимое имя локальной переменной: '+n);
@@ -76,7 +77,7 @@ add('Математика','hs_divmod','частное и остаток %1 на
 add('Списки','hs_insert','в список %1 вставить %2 по индексу %3',[V('X'),V('Y'),V('I')],false,v=>`(${v('X','[]')}).insert(${v('I','0')}, ${v('Y')})`,'insert вставить');
 add('Списки','hs_slice','срез %1 от %2 до %3 шаг %4',[V('X'),V('A'),V('B'),V('C')],true,v=>`(${v('X','[]')})[${v('A','')}:${v('B','')}:${v('C','1')}]`,'slice часть подсписок подстрока');
 add('Списки','hs_sorted','отсортированная копия %1 порядок %2',[V('X'),D('REV',[['возрастание','False'],['убывание','True']])],true,(v,f)=>`sorted(${v('X','[]')}, reverse=${f('REV')})`,'sorted сортировка наоборот');
-add('Списки','hs_listquery','%1 элемента %2 в списке %3',[D('OP',[['количество','count'],['индекс','index']]),V('Y'),V('X')],true,(v,f)=>`(${v('X','[]')}).${f('OP')}(${v('Y')})`,'count index найти');
+add('Списки','hs_listquery','%1 элемента %2 в списке %3',[D('OP',[['количество','count'],['индекс','index']]),V('Y'),V('X')],true,(v,f)=>`${receiver(v('X','[]'))}.${f('OP')}(${v('Y')})`,'count index найти');
 add('Списки','hs_listcopy','копия списка %1',[V('X')],true,v=>`list(${v('X','[]')})`,'copy копировать');
 add('Строки','hs_join','соединить строки %1 разделителем %2',[V('X'),V('Y')],true,v=>`(${v('Y','""')}).join(${v('X','[]')})`,'join объединить');
 add('Строки','hs_textcheck','проверить текст %1 : %2',[V('X'),D('OP',[['только цифры','isdigit'],['только буквы','isalpha'],['буквы или цифры','isalnum'],['только пробелы','isspace']])],true,(v,f)=>`(${v('X','""')}).${f('OP')}()`,'isdigit isalpha проверка');
@@ -120,9 +121,10 @@ G.forBlock.hs_call_result=(b,g)=>{const name=g.getProcedureName(b.getFieldValue(
 function resultFlyout(workspace){const base=Blockly.Procedures.flyoutCategory(workspace);for(const b of workspace.getTopBlocks(false)){if(b.type!=='procedures_defnoreturn')continue;const name=b.getFieldValue('NAME');const args=b.getVars();const node=Blockly.utils.xml.createElement('block');node.setAttribute('type','hs_call_result');const mutation=Blockly.utils.xml.createElement('mutation');for(const n of args){const a=Blockly.utils.xml.createElement('arg');a.setAttribute('name',n);mutation.appendChild(a);}node.appendChild(mutation);const f=Blockly.utils.xml.createElement('field');f.setAttribute('name','NAME');f.textContent=name;node.appendChild(f);base.push(node);}return base;}
 ws.registerToolboxCategoryCallback('PROCEDURE',resultFlyout);
 
-const code=()=>G.workspaceToCode(ws);
+// Remove only redundant initializers for a guaranteed first top-level assignment.
+const code=()=>{let result=G.workspaceToCode(ws);const top=ws.getTopBlocks(true).filter(b=>!['procedures_defreturn','procedures_defnoreturn'].includes(b.type)&&!b.outputConnection&&b.isEnabled());const first=top[0];if(first?.type==='variables_set'){G.init(ws);const name=G.getVariableName(first.getFieldValue('VAR'));G.finish('');const rhs=first.getInputTargetBlock('VALUE');if(rhs&&['math_number','text','logic_boolean','lists_create_with','hs_dict','hs_intinput','hs_floatinput'].includes(rhs.type)&&rhs.getDescendants(false).every(b=>['math_number','text','logic_boolean','logic_null','lists_create_with','hs_dict','hs_intinput','hs_floatinput'].includes(b.type)))result=result.replace(new RegExp('^'+name+' = None\\n','m'),'');}return result};
 // Scope suggestions use the selected block's enclosing procedure, without changing saved fields.
-function scopeInfo(){const b=Blockly.getSelected?.();let p=b;while(p&&!['procedures_defreturn','procedures_defnoreturn'].includes(p.type))p=p.getSurroundParent();const el=$('scope');el.replaceChildren();if(!p){el.textContent='Выберите блок внутри функции, чтобы увидеть её переменные.';return;}const names=new Set(p.getVars?.()||[]);for(const x of p.getDescendants(false))if(['hs_local_set','hs_local_foreach'].includes(x.type))names.add(x.getFieldValue('NAME'));el.append(document.createTextNode('В функции: '));for(const name of names){const btn=document.createElement('button');btn.textContent=name;btn.title='Добавить блок получения локального значения';btn.onclick=()=>{const x=ws.newBlock('hs_local_get');x.setFieldValue(name,'NAME');x.initSvg();x.render();const xy=p.getRelativeToSurfaceXY();x.moveBy(xy.x+30,xy.y+60);x.select();};el.append(btn);}}
+function scopeInfo(){const b=Blockly.getSelected?.();let p=b;while(p&&!['procedures_defreturn','procedures_defnoreturn'].includes(p.type))p=p.getParent();const el=$('scope');el.replaceChildren();if(!p){el.textContent='Выберите блок внутри функции, чтобы увидеть её переменные.';return;}const names=new Set(p.getVars?.()||[]);for(const x of p.getDescendants(false))if(['hs_local_set','hs_local_foreach'].includes(x.type))names.add(x.getFieldValue('NAME'));el.append(document.createTextNode('В функции: '));for(const name of names){const btn=document.createElement('button');btn.textContent=name;btn.title='Добавить блок получения локального значения';btn.onclick=()=>{const x=ws.newBlock('hs_local_get');x.setFieldValue(name,'NAME');x.initSvg();x.render();const xy=p.getRelativeToSurfaceXY();x.moveBy(xy.x+30,xy.y+60);x.select();};el.append(btn);}}
 let loading=false;
 function update(){if(!loading)localStorage.setItem('hybrid-v2',JSON.stringify(Blockly.serialization.workspaces.save(ws)));try{$('code').textContent=code();$('status').textContent='';if(!loading)localStorage.setItem('hybrid-v2',JSON.stringify(Blockly.serialization.workspaces.save(ws)))}catch(e){$('status').textContent=e.message;$('code').textContent='';}}
 ws.addChangeListener(e=>{if(!e.isUiEvent)update();scopeInfo()});new ResizeObserver(()=>Blockly.svgResize(ws)).observe($('canvas'));
