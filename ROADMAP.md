@@ -35,3 +35,6 @@ Proposed priorities, not promised releases:
 - 0.9.4.3 SCOPE REVOLUTION: native Blockly-shaped custom function definitions, explicit local names, loop counters, fixed-arity calls with arity validation. Legacy blocks retained for loading; automatic call reshaping and complete lexical inference pending.
 
 - 0.9.5 OBJECT INDUSTRIALIZATION: HBP object blocks, typed receiver ranking, result metadata, Python direct method discovery. Full inheritance and automatic JS class discovery pending.
+
+## 0.9.6 stabilization
+White preview text, bounded preview cache, observer cleanup on rerender, regression test command. Release gate: run tests, verify Python/JS save/load and HBP, validate dynamic function calls before merge. Lua deferred; mobile port after desktop validation.
