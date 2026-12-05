@@ -29,3 +29,5 @@ Proposed priorities, not promised releases:
 - 0.9.4 OBJECT REVOLUTION: shared Python/JS class, constructor, method, property, instance, inheritance and super blocks. Initial fixed arity 0–4 calls. Context inference and library instance methods deferred.
 
 - 0.9.4.1 OBJECT HUMANIZATION: plain-language OOP blocks and contextual class actions.
+
+- 0.9.4.2 CONTEXT[KOE] INTELLIGENCE: shared semantic ranking of value sockets, direct class assignments, method parameters and HBP parameter metadata. Heuristic, not full data-flow analysis.

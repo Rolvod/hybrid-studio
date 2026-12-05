@@ -31,6 +31,7 @@ function register(p,B,G,O,specs,locale={},original=false){
  validate(p);for(const b of p.blocks){const type=key(p)+b.id;if(B.Blocks[type])throw Error('Duplicate block '+type);}
  for(const b of p.blocks){const type=key(p)+b.id,t=Object.hasOwn(locale,b.id)&&locale[b.id]?locale[b.id]:{},label=String((!original&&t.name)||b.function).replace(/%/g,'%%'),params=b.parameters;
  const message=label+params.map((a,i)=>' '+String((!original&&t.parameters?.[a.name])||a.name).replace(/%/g,'%%')+' %'+(i+1)).join('');
+ if(globalThis.HBSemantic)HBSemantic.metadata[type]=Object.fromEntries(params.map((a,i)=>['ARG'+i,{name:a.name,type:a.type}]));
  B.defineBlocksWithJsonArray([{type,message0:message,args0:params.map((a,i)=>({type:'input_value',name:'ARG'+i,check:types[a.type]})),colour:195,inputsInline:false,tooltip:String((!original&&t.description)||b.function),...(b.returns==='void'?{previousStatement:null,nextStatement:null}:{output:types[b.returns]})}]);
  G.forBlock[type]=(block,g)=>{if(p.library){const lib=p.library;if(p.language==='python')g.definitions_['hbp_import_'+lib]='import '+lib;else g.definitions_['hbp_import_'+lib]='const '+lib+' = require('+JSON.stringify(lib)+');';}
  const args=params.map((a,i)=>g.valueToCode(block,'ARG'+i,O.NONE)||(p.language==='python'?'None':'undefined'));const call=b.function+'('+args.join(', ')+')';return b.returns==='void'?call+'\n':[call,O.ATOMIC];};
