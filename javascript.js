@@ -33,13 +33,28 @@ HSScope.install('javascript',Blockly,G,O,specs);
 for(let i=specs.length-1;i>=0;i--)if(HSContextRules.legacy(specs[i].type))specs.splice(i,1);
 const hbpGroups=HBP.boot('javascript',Blockly,G,O,specs);
 const catalog=[...specs,...Object.entries(names).map(([type,label])=>({type,label,keywords:label}))];
-const toolbox={kind:'categoryToolbox',contents:[{kind:'category',name:'Переменные',custom:'VARIABLE',colour:35},...new Set([...Object.keys(standard),...specs.map(s=>s.cat)])].map(x=>typeof x==='string'?{kind:'category',name:x,colour:210,contents:[...(standard[x]||[]),...specs.filter(s=>s.cat===x).map(s=>s.type)].map(type=>({kind:'block',type}))}:x)};
-const theme=Blockly.Theme.defineTheme('hybridJS',{base:Blockly.Themes.Classic,componentStyles:{workspaceBackgroundColour:'#171d28',toolboxBackgroundColour:'#242c3a',toolboxForegroundColour:'#e5eaf4',flyoutBackgroundColour:'#303a4a'}});
-if(hbpGroups.length)toolbox.contents.push({kind:'category',name:'Расширения',colour:195,contents:hbpGroups});
-const ws=Blockly.inject('canvas',{toolbox,theme,oneBasedIndex:false,zoom:{wheel:true,startScale:.9,maxScale:2,minScale:.3},move:{scrollbars:true,drag:true,wheel:false}});
+const group=(name,colour,contents)=>({kind:'category',name,colour,contents});
+const items=cat=>[...(standard[cat]||[]),...specs.filter(s=>s.cat===cat).map(s=>s.type)].map(type=>({kind:'block',type}));
+const toolbox={kind:'categoryToolbox',contents:[
+{kind:'category',name:'Избранное',custom:'JS_FAV',colour:'#e4b65b'},{kind:'category',name:'Недавние',custom:'JS_RECENT',colour:'#8796ad'},
+group('Переменные','#d59a52',[{kind:'category',name:'Общие',custom:'VARIABLE'},group('Внутри функции','#d59a52',items('Локальные переменные'))]),
+group('Ввод и вывод','#579ddd',items('Ввод')),
+group('Управление','#d3b44e',[group('Логика','#d3b44e',items('Логика')),group('Циклы','#4ca88d',items('Циклы'))]),
+group('Математика','#60b77e',items('Математика')),group('Текст','#ad83d5',items('Строки')),
+group('Коллекции','#d17eaa',[group('Массивы','#d17eaa',items('Массивы')),group('Объекты','#d17eaa',items('Объекты'))]),
+group('Функции','#aa76cb',items('Функции')),group('Библиотеки','#7694b7',items('Библиотеки')),group('Расширенные','#a1aabb',items('Дополнительно')),group('ООП','#aa76cb',items('ООП'))]};
+const theme=Blockly.Theme.defineTheme('hybridJS',{base:Blockly.Themes.Classic,componentStyles:{workspaceBackgroundColour:'#171d28',toolboxBackgroundColour:'#242c3a',toolboxForegroundColour:'#e5eaf4',flyoutBackgroundColour:'#303a4a',flyoutForegroundColour:'#fff',scrollbarColour:'#67758a',insertionMarkerColour:'#fff',insertionMarkerOpacity:.35}});
+if(hbpGroups.length)toolbox.contents.push(group('Расширения','#6baeb9',hbpGroups));
+const ws=Blockly.inject('canvas',{toolbox,theme,oneBasedIndex:false,trashcan:false,zoom:{controls:false,wheel:true,startScale:.9,maxScale:2,minScale:.3},move:{scrollbars:true,drag:true,wheel:false},grid:{spacing:24,length:2,colour:'#354155',snap:false}});
+const readTypes=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]').filter(t=>Blockly.Blocks[t])}catch{return []}};
+const favKey='hs-js-favorites',recentKey='hs-js-recent';
+function rememberType(t){localStorage.setItem(recentKey,JSON.stringify([t,...readTypes(recentKey).filter(x=>x!==t)].slice(0,25)))}
+function toggleFavorite(t){const a=readTypes(favKey);localStorage.setItem(favKey,JSON.stringify(a.includes(t)?a.filter(x=>x!==t):[t,...a]));ws.getToolbox()?.refreshSelection()}
+for(const [name,k] of [['JS_FAV',favKey],['JS_RECENT',recentKey]])ws.registerToolboxCategoryCallback(name,()=>readTypes(k).map(type=>({kind:'block',type})));
+ws.addChangeListener(e=>{if(e.type===Blockly.Events.BLOCK_CREATE&&!loading){const b=ws.getBlockById(e.blockId);if(b)rememberType(b.type)}});
 HSOOPContext.attach('javascript',Blockly,ws);
 const code=()=>G.workspaceToCode(ws).replace(/^var ([\w$, ]+);$/m,'let $1;');let loading=false;const key='hybrid-js-v1';
-function update(){try{$('code').textContent=code();$('status').textContent='';if(!loading){localStorage.setItem(key,JSON.stringify(Blockly.serialization.workspaces.save(ws)));$('autosave').textContent='Автосохранено';}}catch(e){$('status').textContent=e.message;}}
+function update(){try{$('code').textContent=code();$('status').textContent='';$('diagnostics').textContent='Диагностика: код сформирован';if(!loading){localStorage.setItem(key,JSON.stringify(Blockly.serialization.workspaces.save(ws)));$('autosave').textContent='Автосохранено';}}catch(e){$('status').textContent=e.message;$('diagnostics').textContent='Ошибка генерации кода';}}
 function load(data){if(data.language&&data.language!=='javascript')throw Error('Откройте проект в режиме Python.');if(!data.language&&data.version)throw Error('Старый проект Python.');loading=true;try{Blockly.serialization.workspaces.load(data.workspace||data,ws);ws.clearUndo()}finally{loading=false;update()}}
 function dl(name,data){const u=URL.createObjectURL(new Blob([data]));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function insert(d,target){const b=ws.newBlock(d.type);b.initSvg();b.render();if(target){const c=target.type===Blockly.ConnectionType.INPUT_VALUE?b.outputConnection:b.previousConnection;if(c){try{target.connect(c)}catch{}}}if(!b.getParent()){const m=ws.getMetrics();b.moveBy(m.viewLeft/ws.scale+40,m.viewTop/ws.scale+40)}b.select();update();}
