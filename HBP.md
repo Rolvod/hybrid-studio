@@ -4,3 +4,6 @@ Open Extensions in the matching language, select a JSON pack, optionally paste t
 
 ## 0.9.1 manager
 Install, update, export and remove packs; import translations independently; build positional call blocks with the form. Structural updates and removal are blocked when the current autosaved workspace contains the pack. Other saved projects are not scanned; retain matching JSON backups. Reload is required. No automatic API discovery yet.
+
+### Template downloads
+The manager exports a language-specific valid example pack with an optional `_guide` containing supported types, constraints and localization example for AI-assisted authoring. The guide is ignored by the generator. A separate translation template is also available. The parameter form shows an inline example.

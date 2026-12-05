@@ -25,6 +25,22 @@ function register(p,B,G,O,specs,locale={}){
 }
 function read(lang){try{return JSON.parse(localStorage.getItem('hbp:'+lang)||'[]')}catch{return []}}
 function boot(lang,B,G,O,specs){const groups=[];for(const entry of read(lang)){try{if(entry.pack.language!==lang)continue;groups.push({kind:'category',name:entry.pack.id,colour:195,contents:register(entry.pack,B,G,O,specs,entry.locale||{})})}catch(e){console.error('HBP',e)}}return groups;}
+function template(lang){
+ const py=lang==='python', library=py?'math':'Math';
+ const blocks=py?[
+ {id:'sqrt',function:'math.sqrt',parameters:[{name:'x',type:'number'}],returns:'number'},
+ {id:'pow',function:'math.pow',parameters:[{name:'a',type:'number'},{name:'b',type:'number'}],returns:'number'},
+ {id:'today',function:'math.isfinite',parameters:[{name:'x',type:'number'}],returns:'boolean'}
+ ]:[
+ {id:'sqrt',function:'Math.sqrt',parameters:[{name:'x',type:'number'}],returns:'number'},
+ {id:'pow',function:'Math.pow',parameters:[{name:'a',type:'number'},{name:'b',type:'number'}],returns:'number'},
+ {id:'random',function:'Math.random',parameters:[],returns:'number'}
+ ];
+ if(py)blocks[2].id='isfinite';
+ return {format:'hybrid-block-pack',version:1,id:py?'python.math.example':'javascript.math.example',language:lang,library:py?library:'',blocks,
+ _guide:{purpose:'Generate a valid HBP v1 JSON for the requested library using real documented API names. Remove this optional guide in the final pack.',types:['number','integer','string','boolean','array','any','void'],rules:['Use unique ASCII identifier block IDs and parameter names. Pack ID and function names may be dotted identifiers.','One pack per language and library. For Python library is the import path; for JavaScript it is a simple CommonJS module identifier or empty for globals.','Functions must start with library plus a dot when library is set.','Only positional calls; no keyword arguments, constructors, callbacks, methods on instances or executable generator templates.','Use void only for statement results, never parameters. Empty parameters array means no arguments.','Do not invent API functions. Missing inputs generate None or undefined. Libraries must already be installed in the runtime.','Return a separate localization JSON keyed by block ID. Do not translate function or parameter identifiers.'],localizationExample:{sqrt:{name:'Квадратный корень',description:'Возвращает квадратный корень числа',parameters:{x:'число'},keywords:['корень','sqrt']}}}};
+}
+
 function manager(lang){
  const button=document.createElement('button');button.textContent='Расширения';document.querySelector('header').append(button);
  button.onclick=()=>{
@@ -39,6 +55,7 @@ function manager(lang){
  const entries=read(lang);el('h2','Hybrid Block Packs · '+lang);btn('Закрыть',()=>panel.remove());
  const status=el('p');const fail=e=>{status.textContent=e.message||String(e)};
  const list=el('div');el('h3','Установленные пакеты',list);
+ btn('Скачать шаблон JSON для ИИ',()=>download('hybrid-'+lang+'.template.json',template(lang)));btn('Скачать шаблон перевода',()=>download('hybrid-'+lang+'.ru.json',template(lang)._guide.localizationExample));el('small','Шаблон содержит рабочие примеры, допустимые типы и правила генерации.');
  const input=area('JSON пакета',10),loc=area('Отдельный JSON перевода',5);
  function load(entry){input.value=JSON.stringify(entry.pack,null,2);loc.value=JSON.stringify(entry.locale||{},null,2)}
  function active(pack){const prefix=key(pack);const saved=localStorage.getItem(lang==='python'?'hybrid-v2':'hybrid-js-v1')||'';return saved.includes('"type":"'+prefix)}
@@ -52,11 +69,11 @@ function manager(lang){
  btn('Экспорт JSON',()=>{try{const e=parsed();download(e.pack.id+'.hbp.json',e.pack);download(e.pack.id+'.ru.json',e.locale)}catch(e){fail(e)}});
  btn('Установить / обновить',async()=>{try{const e=parsed(),old=entries.find(x=>x.pack.id===e.pack.id);if(entries.some(x=>x!==old&&key(x.pack)===key(e.pack)))throw Error('Конфликт ID');if(old&&active(old.pack)&&JSON.stringify(old.pack)!==JSON.stringify(e.pack))throw Error('Сначала уберите блоки пакета из текущего проекта. Перевод можно обновлять отдельно.');if(old&&!await studio.confirm('Обновить '+e.pack.id+'?'))return;persist([...entries.filter(x=>x!==old),e])}catch(e){fail(e)}});
  const builder=el('details');el('summary','Конструктор блоков',builder);const pid=field('ID пакета','custom.demo',builder),lib=field('Библиотека (необязательно)','',builder),rows=el('div','',builder);
- function addRow(){const row=el('fieldset','',rows);const id=field('ID блока','',row),fn=field('Имя функции','',row),ret=select('Результат',Object.keys(types),row),params=field('Параметры: имя:тип через запятую','',row),name=field('Название блока','',row),desc=field('Описание / подсказка','',row);ret.value='any';btn('Убрать блок',()=>row.remove(),row);row.read=()=>({block:{id:id.value.trim(),function:fn.value.trim(),returns:ret.value,parameters:params.value.trim()?params.value.split(',').map(x=>{const [name,type='any']=x.trim().split(':');return {name:name.trim(),type:type.trim()}}):[]},translation:{name:name.value,description:desc.value}})}
+ function addRow(){const row=el('fieldset','',rows);const id=field('ID блока','',row),fn=field('Имя функции','',row),ret=select('Результат',Object.keys(types),row),params=field('Параметры: имя:тип через запятую','',row),name=field('Название блока','',row),desc=field('Описание / подсказка','',row);params.placeholder='a:number, b:number';const hint=document.createElement('small');hint.textContent='Например: a:number, b:number';hint.style.color='#aab8cc';params.after(hint);ret.value='any';btn('Убрать блок',()=>row.remove(),row);row.read=()=>({block:{id:id.value.trim(),function:fn.value.trim(),returns:ret.value,parameters:params.value.trim()?params.value.split(',').map(x=>{const [name,type='any']=x.trim().split(':');return {name:name.trim(),type:type.trim()}}):[]},translation:{name:name.value,description:desc.value}})}
  btn('Добавить блок',addRow,builder);addRow();
  btn('Создать JSON',()=>{try{const data=Array.from(rows.children).map(x=>x.read());const pack=validate({format:'hybrid-block-pack',version:1,id:pid.value.trim(),language:lang,library:lib.value.trim(),blocks:data.map(x=>x.block)});load({pack,locale:Object.fromEntries(data.map(x=>[x.block.id,x.translation]))});status.textContent='JSON создан. Проверьте и установите пакет.'}catch(e){fail(e)}},builder);
  document.body.append(panel);
  };
 }
-const api={validate,register,boot,manager};if(typeof module!=='undefined')module.exports=api;else root.HBP=api;
+const api={validate,register,boot,manager,template};if(typeof module!=='undefined')module.exports=api;else root.HBP=api;
 })(globalThis);
