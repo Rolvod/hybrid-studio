@@ -112,6 +112,7 @@ const theme=Blockly.Theme.defineTheme('hybrid',{base:Blockly.Themes.Classic,comp
 toolbox.contents.push(group('ООП','#aa76cb',items('ООП')));
 if(hbpGroups.length)toolbox.contents.push({kind:'category',name:'Расширения',colour:195,contents:hbpGroups});
 const ws=Blockly.inject('canvas',{toolbox,theme,oneBasedIndex:false,trashcan:false,zoom:{controls:false,wheel:true,startScale:.9,maxScale:2,minScale:.3},move:{scrollbars:true,drag:true,wheel:false},grid:{spacing:24,length:2,colour:'#354155',snap:false}});
+HSOOPContext.attach('python',Blockly,ws);
 // A Python call is an expression even when the definition uses a statement return.
 Blockly.Blocks.hs_call_result={
  init(){this.setColour(285);this.setOutput(true);this.appendDummyInput('HEAD').appendField('результат функции').appendField(new Blockly.FieldTextInput('test'),'NAME');this.argNames=[];this.setTooltip('Вызвать функцию и использовать возвращённое значение');},

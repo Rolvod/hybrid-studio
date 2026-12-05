@@ -35,6 +35,7 @@ const toolbox={kind:'categoryToolbox',contents:[{kind:'category',name:'Пере�
 const theme=Blockly.Theme.defineTheme('hybridJS',{base:Blockly.Themes.Classic,componentStyles:{workspaceBackgroundColour:'#171d28',toolboxBackgroundColour:'#242c3a',toolboxForegroundColour:'#e5eaf4',flyoutBackgroundColour:'#303a4a'}});
 if(hbpGroups.length)toolbox.contents.push({kind:'category',name:'Расширения',colour:195,contents:hbpGroups});
 const ws=Blockly.inject('canvas',{toolbox,theme,oneBasedIndex:false,zoom:{wheel:true,startScale:.9,maxScale:2,minScale:.3},move:{scrollbars:true,drag:true,wheel:false}});
+HSOOPContext.attach('javascript',Blockly,ws);
 const code=()=>G.workspaceToCode(ws).replace(/^var ([\w$, ]+);$/m,'let $1;');let loading=false;const key='hybrid-js-v1';
 function update(){try{$('code').textContent=code();$('status').textContent='';if(!loading){localStorage.setItem(key,JSON.stringify(Blockly.serialization.workspaces.save(ws)));$('autosave').textContent='Автосохранено';}}catch(e){$('status').textContent=e.message;}}
 function load(data){if(data.language&&data.language!=='javascript')throw Error('Откройте проект в режиме Python.');if(!data.language&&data.version)throw Error('Старый проект Python.');loading=true;try{Blockly.serialization.workspaces.load(data.workspace||data,ws);ws.clearUndo()}finally{loading=false;update()}}

@@ -27,3 +27,5 @@ Proposed priorities, not promised releases:
 - Proposed next: 0.9.4 OBJECT REVOLUTION; 0.9.5 OBJECT INDUSTRIALIZATION before optional Lua.
 
 - 0.9.4 OBJECT REVOLUTION: shared Python/JS class, constructor, method, property, instance, inheritance and super blocks. Initial fixed arity 0–4 calls. Context inference and library instance methods deferred.
+
+- 0.9.4.1 OBJECT HUMANIZATION: plain-language OOP blocks and contextual class actions.
