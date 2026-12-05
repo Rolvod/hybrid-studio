@@ -5,6 +5,7 @@ const types={number:'Number',integer:'Number',string:'String',boolean:'Boolean',
 function validate(p){
  if(!p||p.format!=='hybrid-block-pack'||p.version!==1||!dotted.test(p.id||'')||!['python','javascript'].includes(p.language)||!Array.isArray(p.blocks)||!p.blocks.length||p.blocks.length>500)throw Error('Invalid HBP v1');
  if(p.library&&!dotted.test(p.library))throw Error('Invalid library');
+ if(p.language==='javascript'&&p.library&&!ident.test(p.library))throw Error('JS library must be a simple identifier');
  const seen=new Set();
  for(const b of p.blocks){if(!ident.test(b.id||'')||seen.has(b.id)||!dotted.test(b.function||'')||!Array.isArray(b.parameters)||b.parameters.length>20||!Object.hasOwn(types,b.returns))throw Error('Invalid block: '+b.id);seen.add(b.id);
  const names=new Set();for(const a of b.parameters){if(!ident.test(a.name||'')||names.has(a.name)||!Object.hasOwn(types,a.type)||a.type==='void')throw Error('Invalid parameter');names.add(a.name);}
@@ -14,7 +15,7 @@ function validate(p){
 const key=p=>'hbp_'+p.id.replace(/\./g,'_d_')+'_';
 function register(p,B,G,O,specs,locale={}){
  validate(p);for(const b of p.blocks){const type=key(p)+b.id;if(B.Blocks[type])throw Error('Duplicate block '+type);}
- for(const b of p.blocks){const type=key(p)+b.id,t=Object.hasOwn(locale,b.id)?locale[b.id]:{},label=String(t.name||b.function).replace(/%/g,'%%'),params=b.parameters;
+ for(const b of p.blocks){const type=key(p)+b.id,t=Object.hasOwn(locale,b.id)&&locale[b.id]?locale[b.id]:{},label=String(t.name||b.function).replace(/%/g,'%%'),params=b.parameters;
  const message=label+params.map((a,i)=>' '+String(t.parameters?.[a.name]||a.name).replace(/%/g,'%%')+' %'+(i+1)).join('');
  B.defineBlocksWithJsonArray([{type,message0:message,args0:params.map((a,i)=>({type:'input_value',name:'ARG'+i,check:types[a.type]})),colour:195,inputsInline:false,tooltip:String(t.description||b.function),...(b.returns==='void'?{previousStatement:null,nextStatement:null}:{output:types[b.returns]})}]);
  G.forBlock[type]=(block,g)=>{if(p.library){const lib=p.library;if(p.language==='python')g.definitions_['hbp_import_'+lib]='import '+lib;else g.definitions_['hbp_import_'+lib]='const '+lib+' = require('+JSON.stringify(lib)+');';}
@@ -24,6 +25,38 @@ function register(p,B,G,O,specs,locale={}){
 }
 function read(lang){try{return JSON.parse(localStorage.getItem('hbp:'+lang)||'[]')}catch{return []}}
 function boot(lang,B,G,O,specs){const groups=[];for(const entry of read(lang)){try{if(entry.pack.language!==lang)continue;groups.push({kind:'category',name:entry.pack.id,colour:195,contents:register(entry.pack,B,G,O,specs,entry.locale||{})})}catch(e){console.error('HBP',e)}}return groups;}
-function manager(lang){const button=document.createElement('button');button.textContent='Расширения';document.querySelector('header').append(button);button.onclick=()=>{const panel=document.createElement('section');panel.className='smartPanel';const title=document.createElement('h3');title.textContent='Hybrid Block Packs';const close=document.createElement('button');close.textContent='Закрыть';close.onclick=()=>panel.remove();const list=document.createElement('pre');list.textContent=read(lang).map(e=>e.pack.id).join('\n')||'Нет расширений';const input=document.createElement('textarea');input.rows=12;input.style.width='100%';input.placeholder='JSON HBP v1';const loc=document.createElement('textarea');loc.rows=4;loc.style.width='100%';loc.placeholder='Необязательный JSON перевода';const install=document.createElement('button');install.textContent='Установить и перезапустить';const status=document.createElement('p');install.onclick=()=>{try{const pack=validate(JSON.parse(input.value));if(pack.language!==lang)throw Error('Неверный язык');if(lang==='javascript'&&pack.library&&!ident.test(pack.library))throw Error('JS library must be a simple identifier');const locale=loc.value.trim()?JSON.parse(loc.value):{};if(!locale||typeof locale!=='object'||Array.isArray(locale))throw Error('Invalid locale');const entries=read(lang);if(entries.some(e=>e.pack.id===pack.id||key(e.pack)===key(pack)))throw Error('Пакет уже установлен');localStorage.setItem('hbp:'+lang,JSON.stringify([...entries,{pack,locale}]));location.reload()}catch(e){status.textContent=e.message}};const file=document.createElement('input');file.type='file';file.accept='.json';file.onchange=async()=>{if(file.files[0])input.value=await file.files[0].text()};panel.append(title,close,list,file,input,loc,install,status);document.body.append(panel)};}
+function manager(lang){
+ const button=document.createElement('button');button.textContent='Расширения';document.querySelector('header').append(button);
+ button.onclick=()=>{
+ if(document.getElementById('hbpManager'))return;
+ const panel=document.createElement('section');panel.id='hbpManager';panel.className='smartPanel hbpManager';
+ const el=(tag,text,parent=panel)=>{const n=document.createElement(tag);if(text)n.textContent=text;parent.append(n);return n};
+ const btn=(text,fn,parent=panel)=>{const n=el('button',text,parent);n.onclick=fn;return n};
+ const field=(label,value='',parent=panel)=>{el('label',label,parent);const n=el('input','',parent);n.value=value;return n};
+ const select=(label,values,parent)=>{el('label',label,parent);const n=el('select','',parent);for(const v of values){const o=el('option',v,n);o.value=v}return n};
+ const area=(label,rows)=>{el('label',label);const n=el('textarea');n.rows=rows;return n};
+ const download=(name,data)=>{const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+ const entries=read(lang);el('h2','Hybrid Block Packs · '+lang);btn('Закрыть',()=>panel.remove());
+ const status=el('p');const fail=e=>{status.textContent=e.message||String(e)};
+ const list=el('div');el('h3','Установленные пакеты',list);
+ const input=area('JSON пакета',10),loc=area('Отдельный JSON перевода',5);
+ function load(entry){input.value=JSON.stringify(entry.pack,null,2);loc.value=JSON.stringify(entry.locale||{},null,2)}
+ function active(pack){const prefix=key(pack);const saved=localStorage.getItem(lang==='python'?'hybrid-v2':'hybrid-js-v1')||'';return saved.includes('"type":"'+prefix)}
+ function persist(next){localStorage.setItem('hbp:'+lang,JSON.stringify(next));location.reload()}
+ for(const entry of entries){const row=el('div','',list);row.className='hbpRow';el('strong',entry.pack.id,row);btn('Редактировать',()=>load(entry),row);btn('JSON',()=>download(entry.pack.id+'.hbp.json',entry.pack),row);btn('Перевод',()=>download(entry.pack.id+'.ru.json',entry.locale||{}),row);btn('Удалить',async()=>{try{if(active(entry.pack))throw Error('Сначала уберите блоки пакета из текущего проекта и сохраните резервную копию.');if(await studio.confirm('Удалить '+entry.pack.id+'? Другие проекты могут требовать этот пакет.'))persist(entries.filter(x=>x!==entry))}catch(e){fail(e)}},row)}
+ if(!entries.length)el('p','Нет расширений',list);
+ function file(label,target){el('label',label);const f=el('input');f.type='file';f.accept='.json';f.onchange=async()=>{try{if(f.files[0])target.value=await f.files[0].text()}catch(e){fail(e)}}}
+ file('Загрузить пакет',input);file('Загрузить перевод',loc);
+ function parsed(){const pack=validate(JSON.parse(input.value));if(pack.language!==lang)throw Error('Неверный язык');const locale=loc.value.trim()?JSON.parse(loc.value):{};if(!locale||typeof locale!=='object'||Array.isArray(locale)||Object.values(locale).some(v=>!v||typeof v!=='object'||Array.isArray(v)))throw Error('Неверный формат перевода');return {pack,locale}}
+ btn('Проверить',()=>{try{parsed();status.textContent='JSON корректен'}catch(e){fail(e)}});
+ btn('Экспорт JSON',()=>{try{const e=parsed();download(e.pack.id+'.hbp.json',e.pack);download(e.pack.id+'.ru.json',e.locale)}catch(e){fail(e)}});
+ btn('Установить / обновить',async()=>{try{const e=parsed(),old=entries.find(x=>x.pack.id===e.pack.id);if(entries.some(x=>x!==old&&key(x.pack)===key(e.pack)))throw Error('Конфликт ID');if(old&&active(old.pack)&&JSON.stringify(old.pack)!==JSON.stringify(e.pack))throw Error('Сначала уберите блоки пакета из текущего проекта. Перевод можно обновлять отдельно.');if(old&&!await studio.confirm('Обновить '+e.pack.id+'?'))return;persist([...entries.filter(x=>x!==old),e])}catch(e){fail(e)}});
+ const builder=el('details');el('summary','Конструктор блоков',builder);const pid=field('ID пакета','custom.demo',builder),lib=field('Библиотека (необязательно)','',builder),rows=el('div','',builder);
+ function addRow(){const row=el('fieldset','',rows);const id=field('ID блока','',row),fn=field('Имя функции','',row),ret=select('Результат',Object.keys(types),row),params=field('Параметры: имя:тип через запятую','',row),name=field('Название блока','',row),desc=field('Описание / подсказка','',row);ret.value='any';btn('Убрать блок',()=>row.remove(),row);row.read=()=>({block:{id:id.value.trim(),function:fn.value.trim(),returns:ret.value,parameters:params.value.trim()?params.value.split(',').map(x=>{const [name,type='any']=x.trim().split(':');return {name:name.trim(),type:type.trim()}}):[]},translation:{name:name.value,description:desc.value}})}
+ btn('Добавить блок',addRow,builder);addRow();
+ btn('Создать JSON',()=>{try{const data=Array.from(rows.children).map(x=>x.read());const pack=validate({format:'hybrid-block-pack',version:1,id:pid.value.trim(),language:lang,library:lib.value.trim(),blocks:data.map(x=>x.block)});load({pack,locale:Object.fromEntries(data.map(x=>[x.block.id,x.translation]))});status.textContent='JSON создан. Проверьте и установите пакет.'}catch(e){fail(e)}},builder);
+ document.body.append(panel);
+ };
+}
 const api={validate,register,boot,manager};if(typeof module!=='undefined')module.exports=api;else root.HBP=api;
 })(globalThis);
