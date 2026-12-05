@@ -3,13 +3,17 @@
 const ident=/^[A-Za-z_][A-Za-z0-9_]*$/, dotted=/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/;
 const types={number:'Number',integer:'Number',string:'String',boolean:'Boolean',array:'Array',any:null,void:null};
 function validate(p){
- if(!p||p.format!=='hybrid-block-pack'||p.version!==1||!dotted.test(p.id||'')||!['python','javascript'].includes(p.language)||!Array.isArray(p.blocks)||!p.blocks.length||p.blocks.length>500)throw Error('Invalid HBP v1');
+ if(!p||p.format!=='hybrid-block-pack'||![1,2].includes(p.version)||!dotted.test(p.id||'')||!['python','javascript'].includes(p.language)||!Array.isArray(p.blocks)||!p.blocks.length||p.blocks.length>500)throw Error('Invalid HBP v1');
  if(p.library&&!dotted.test(p.library))throw Error('Invalid library');
  if(p.language==='javascript'&&p.library&&!ident.test(p.library))throw Error('JS library must be a simple identifier');
  const seen=new Set();
  for(const b of p.blocks){if(!ident.test(b.id||'')||seen.has(b.id)||!dotted.test(b.function||'')||!Array.isArray(b.parameters)||b.parameters.length>20||!Object.hasOwn(types,b.returns))throw Error('Invalid block: '+b.id);seen.add(b.id);
  const names=new Set();for(const a of b.parameters){if(!ident.test(a.name||'')||names.has(a.name)||!Object.hasOwn(types,a.type)||a.type==='void')throw Error('Invalid parameter');names.add(a.name);}
- if(p.library&&!b.function.startsWith(p.library+'.'))throw Error('Function must belong to library');
+ if(b.kind!==undefined&&!['function','constructor','method','property'].includes(b.kind))throw Error('Invalid kind');
+ if(b.receiverType!==undefined&&!dotted.test(b.receiverType))throw Error('Invalid receiver type');
+ if(b.resultType!==undefined&&(!dotted.test(b.resultType)||b.returns==='void'))throw Error('Invalid result type');
+ if(['method','property'].includes(b.kind)&&(!b.receiverType||!ident.test(b.function)||b.kind==='property'&&(b.parameters.length||b.returns==='void')))throw Error('Invalid member');
+ if(p.library&&!['method','property'].includes(b.kind)&&!b.function.startsWith(p.library+'.'))throw Error('Function must belong to library');
  }return p;
 }
 const key=p=>'hbp_'+p.id.replace(/\./g,'_d_')+'_';
@@ -30,11 +34,12 @@ function validateLocale(p,l){
 function register(p,B,G,O,specs,locale={},original=false){
  validate(p);for(const b of p.blocks){const type=key(p)+b.id;if(B.Blocks[type])throw Error('Duplicate block '+type);}
  for(const b of p.blocks){const type=key(p)+b.id,t=Object.hasOwn(locale,b.id)&&locale[b.id]?locale[b.id]:{},label=String((!original&&t.name)||b.function).replace(/%/g,'%%'),params=b.parameters;
- const message=label+params.map((a,i)=>' '+String((!original&&t.parameters?.[a.name])||a.name).replace(/%/g,'%%')+' %'+(i+1)).join('');
- if(globalThis.HBSemantic)HBSemantic.metadata[type]=Object.fromEntries(params.map((a,i)=>['ARG'+i,{name:a.name,type:a.type}]));
- B.defineBlocksWithJsonArray([{type,message0:message,args0:params.map((a,i)=>({type:'input_value',name:'ARG'+i,check:types[a.type]})),colour:195,inputsInline:false,tooltip:String((!original&&t.description)||b.function),...(b.returns==='void'?{previousStatement:null,nextStatement:null}:{output:types[b.returns]})}]);
+ const member=['method','property'].includes(b.kind),offset=member?1:0;
+ const message=(member?'Объект %1 · ':'')+label+params.map((a,i)=>' '+String((!original&&t.parameters?.[a.name])||a.name).replace(/%/g,'%%')+' %'+(i+1+offset)).join('');
+ if(globalThis.HBSemantic){HBSemantic.metadata[type]=Object.fromEntries(params.map((a,i)=>['ARG'+i,{name:a.name,type:a.type}]));if(member)HBSemantic.metadata[type].OBJ={name:'объект '+b.receiverType,type:'class:'+b.receiverType};HBSemantic.results[type]=b.resultType?'class:'+b.resultType:b.returns;HBSemantic.members[type]=member?{receiver:b.receiverType,name:b.function,label:(!original&&t.name)||b.function}:null;}
+ B.defineBlocksWithJsonArray([{type,message0:message,args0:[...(member?[{type:'input_value',name:'OBJ'}]:[]),...params.map((a,i)=>({type:'input_value',name:'ARG'+i,check:types[a.type]}))],colour:195,inputsInline:false,tooltip:String((!original&&t.description)||b.function),...(b.returns==='void'?{previousStatement:null,nextStatement:null}:{output:types[b.returns]})}]);
  G.forBlock[type]=(block,g)=>{if(p.library){const lib=p.library;if(p.language==='python')g.definitions_['hbp_import_'+lib]='import '+lib;else g.definitions_['hbp_import_'+lib]='const '+lib+' = require('+JSON.stringify(lib)+');';}
- const args=params.map((a,i)=>g.valueToCode(block,'ARG'+i,O.NONE)||(p.language==='python'?'None':'undefined'));const call=b.function+'('+args.join(', ')+')';return b.returns==='void'?call+'\n':[call,O.ATOMIC];};
+ const args=params.map((a,i)=>g.valueToCode(block,'ARG'+i,O.NONE)||(p.language==='python'?'None':'undefined'));const receiver=member?g.valueToCode(block,'OBJ',O.NONE):'';if(member&&!receiver)throw Error('Подключите объект для '+b.function);const base=member?'('+receiver+').'+b.function:b.function;const call=b.kind==='property'?base:(b.kind==='constructor'&&p.language==='javascript'?'new ':'')+base+'('+args.join(', ')+')';return b.returns==='void'?call+(p.language==='javascript'?';':'')+'\n':[call,O.ATOMIC];};
  specs.push({type,cat:'Расширения',label:message,keywords:[b.function,t.name,t.description,...params.map(a=>a.name),...Object.values(t.parameters||{}),...(Array.isArray(t.keywords)?t.keywords:[])].join(' '),example:b.function});
  }return p.blocks.map(b=>({kind:'block',type:key(p)+b.id}));
 }
@@ -52,8 +57,8 @@ function template(lang){
  {id:'random',function:'Math.random',parameters:[],returns:'number'}
  ];
  if(py)blocks[2].id='isfinite';
- return {format:'hybrid-block-pack',version:1,id:py?'python.math.example':'javascript.math.example',language:lang,library:py?library:'',blocks,
- _guide:{purpose:'Generate a valid HBP v1 JSON for the requested library using real documented API names. Remove this optional guide in the final pack.',types:['number','integer','string','boolean','array','any','void'],rules:['Use unique ASCII identifier block IDs and parameter names. Pack ID and function names may be dotted identifiers.','One pack per language and library. For Python library is the import path; for JavaScript it is a simple CommonJS module identifier or empty for globals.','Functions must start with library plus a dot when library is set.','Only positional calls; no keyword arguments, constructors, callbacks, methods on instances or executable generator templates.','Use void only for statement results, never parameters. Empty parameters array means no arguments.','Do not invent API functions. Missing inputs generate None or undefined. Libraries must already be installed in the runtime.','Return a separate localization JSON keyed by block ID. Do not translate function or parameter identifiers.'],localizationExample:{sqrt:{name:'Квадратный корень',description:'Возвращает квадратный корень числа',parameters:{x:'число'},keywords:['корень','sqrt']}}}};
+ return {format:'hybrid-block-pack',version:2,id:py?'python.math.example':'javascript.math.example',language:lang,library:py?library:'',blocks,
+ _guide:{purpose:'Generate a valid HBP v1 JSON for the requested library using real documented API names. Remove this optional guide in the final pack.',types:['number','integer','string','boolean','array','any','void'],rules:['Use unique ASCII identifier block IDs and parameter names. Pack ID and function names may be dotted identifiers.','One pack per language and library. For Python library is the import path; for JavaScript it is a simple CommonJS module identifier or empty for globals.','Functions must start with library plus a dot when library is set.','Positional calls only. HBP v2 supports kind constructor, method, property; methods/properties use simple function name and receiverType (qualified class name), constructors use qualified function name, resultType identifies returned class. No executable templates.','Use void only for statement results, never parameters. Empty parameters array means no arguments.','Do not invent API functions. Missing inputs generate None or undefined. Libraries must already be installed in the runtime.','Return a separate localization JSON keyed by block ID. Do not translate function or parameter identifiers.'],localizationExample:{sqrt:{name:'Квадратный корень',description:'Возвращает квадратный корень числа',parameters:{x:'число'},keywords:['корень','sqrt']}}}};
 }
 
 function manager(lang){

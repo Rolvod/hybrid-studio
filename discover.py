@@ -49,6 +49,7 @@ def scan(module,paths):
     def add(name,n):
         if name.startswith('_') or any(b['id']==name for b in blocks):return
         cls=isinstance(n,ast.ClassDef)
+        class_node=n if cls else None
         doc=ast.get_docstring(n) or ''
         if cls:
             init=next((x for x in n.body if isinstance(x,ast.FunctionDef) and x.name=='__init__'),None)
@@ -67,9 +68,23 @@ def scan(module,paths):
             bid=name if count==required else name+'_full'
             if any(b['id']==bid for b in blocks):continue
             params=[{'name':x.arg,'type':'any' if typ(x.annotation)=='void' else typ(x.annotation)} for x in args[:count]]
-            blocks.append({'id':bid,'function':module+'.'+name,'parameters':params,'returns':'any' if cls else typ(n.returns)})
+            blocks.append({'id':bid,'function':module+'.'+name,'parameters':params,'returns':'any' if cls else typ(n.returns),**({'kind':'constructor','resultType':module+'.'+name} if cls else {})})
             locale[bid]={'description':(doc or ast.get_docstring(n) or '')[:500],'keywords':[name]}
         if a.vararg or a.kwarg or a.kwonlyargs:skipped.append(name+': variadic/keyword-only arguments omitted')
+        if class_node:
+            for m in class_node.body:
+                if len(blocks)>=480:break
+                if not isinstance(m,ast.FunctionDef) or m.name.startswith('_') or m.decorator_list:continue
+                a=m.args
+                if any(x is None for x in a.kw_defaults):continue
+                pos=(a.posonlyargs+a.args)[1:]
+                required=max(0,len(pos)-len(a.defaults))
+                if len(pos)>20:continue
+                for count in sorted(set([required,len(pos)])):
+                    bid=name+'_'+m.name+('_full' if count!=required else '')
+                    if any(b['id']==bid for b in blocks):continue
+                    blocks.append({'id':bid,'kind':'method','function':m.name,'receiverType':module+'.'+name,'parameters':[{'name':x.arg,'type':'any' if typ(x.annotation)=='void' else typ(x.annotation)} for x in pos[:count]],'returns':typ(m.returns)})
+                    locale[bid]={'description':(ast.get_docstring(m) or '')[:500],'keywords':[name,m.name]}
     item=tree(module)
     if not item:raise ValueError('Source not found for '+module+'; check installation or use manual HBP')
     t,p=item

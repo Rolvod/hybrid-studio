@@ -16,3 +16,6 @@ Python discovery adds distribution aliases, common Linux paths, explicit reexpor
 
 ## 0.9.3 INTERNATIONALISM
 Optional localization `_meta: {name, description}` controls category display. Translation templates cover every block and parameter. Save translation independently of installed pack. Original-name mode preserves translated search keywords. No automatic machine translation; use an external translator or edit JSON. Existing block IDs and generated calls remain unchanged.
+
+## HBP v2 objects
+See examples/bs4.objects.hbp.json. Optional kind: constructor, method, property, function. receiverType is the qualified class for member blocks; resultType is the qualified result class. Existing v1 packs remain accepted. Python static discovery includes directly declared undecorated methods; inheritance and dynamic APIs are not inferred. JS member packs can be authored manually.

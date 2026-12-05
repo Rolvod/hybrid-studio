@@ -1,0 +1,56 @@
+{
+  "format": "hybrid-block-pack",
+  "version": 2,
+  "id": "python.bs4.objects",
+  "language": "python",
+  "library": "bs4",
+  "blocks": [
+    {
+      "id": "soup",
+      "kind": "constructor",
+      "function": "bs4.BeautifulSoup",
+      "parameters": [
+        {
+          "name": "markup",
+          "type": "string"
+        },
+        {
+          "name": "features",
+          "type": "string"
+        }
+      ],
+      "returns": "any",
+      "resultType": "bs4.BeautifulSoup"
+    },
+    {
+      "id": "find",
+      "kind": "method",
+      "function": "find",
+      "receiverType": "bs4.BeautifulSoup",
+      "parameters": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "returns": "any",
+      "resultType": "bs4.Tag"
+    },
+    {
+      "id": "text",
+      "kind": "method",
+      "function": "get_text",
+      "receiverType": "bs4.Tag",
+      "parameters": [],
+      "returns": "string"
+    },
+    {
+      "id": "prettify",
+      "kind": "method",
+      "function": "prettify",
+      "receiverType": "bs4.BeautifulSoup",
+      "parameters": [],
+      "returns": "string"
+    }
+  ]
+}

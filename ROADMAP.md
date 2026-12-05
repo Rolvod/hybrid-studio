@@ -33,3 +33,5 @@ Proposed priorities, not promised releases:
 - 0.9.4.2 CONTEXT[KOE] INTELLIGENCE: shared semantic ranking of value sockets, direct class assignments, method parameters and HBP parameter metadata. Heuristic, not full data-flow analysis.
 
 - 0.9.4.3 SCOPE REVOLUTION: native Blockly-shaped custom function definitions, explicit local names, loop counters, fixed-arity calls with arity validation. Legacy blocks retained for loading; automatic call reshaping and complete lexical inference pending.
+
+- 0.9.5 OBJECT INDUSTRIALIZATION: HBP object blocks, typed receiver ranking, result metadata, Python direct method discovery. Full inheritance and automatic JS class discovery pending.
