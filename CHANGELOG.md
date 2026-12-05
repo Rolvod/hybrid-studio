@@ -4,6 +4,7 @@ Restored archive snapshots, not original release dates.
 
 | Version | Main change |
 |---|---|
+| 0.9.9.1 | Empty favorites/recent flyout safeguards |
 | 0.9.9 | FINAL UNION: documentation, version alignment, project load validation and rollback |
 | 0.9.8 | JAVASCRIPT EQUALITY: catalog and interface parity |
 | 0.9.7.2 | Python argument socket hotfix |
