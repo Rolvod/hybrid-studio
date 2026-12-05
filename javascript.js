@@ -50,8 +50,7 @@ const readTypes=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]').filter(
 const favKey='hs-js-favorites',recentKey='hs-js-recent';
 function rememberType(t){localStorage.setItem(recentKey,JSON.stringify([t,...readTypes(recentKey).filter(x=>x!==t)].slice(0,25)))}
 function toggleFavorite(t){const a=readTypes(favKey);localStorage.setItem(favKey,JSON.stringify(a.includes(t)?a.filter(x=>x!==t):[t,...a]));ws.getToolbox()?.refreshSelection()}
-for(const [name,k] of [['JS_FAV',favKey],['JS_RECENT',recentKey]])ws.registerToolboxCategoryCallback(name,()=>{const rows=readTypes(k).map(type=>({kind:'block',type}));return rows.length?rows:[{kind:'label',text:k===favKey?'Пока нет избранных блоков':'Пока нет недавних блоков'}]});
-ws.addChangeListener(e=>{if(e.type===Blockly.Events.BLOCK_CREATE&&!loading){const b=ws.getBlockById(e.blockId);if(b)rememberType(b.type)}});
+const hsHistory=HSHistory.install(Blockly,ws,recentKey,favKey,['JS_FAV','JS_RECENT']);
 HSOOPContext.attach('javascript',Blockly,ws);
 const code=()=>G.workspaceToCode(ws).replace(/^var ([\w$, ]+);$/m,'let $1;');let loading=false;const key='hybrid-js-v1';
 function update(){try{$('code').textContent=code();$('status').textContent='';$('diagnostics').textContent='Диагностика: код сформирован';if(!loading){localStorage.setItem(key,JSON.stringify(Blockly.serialization.workspaces.save(ws)));$('autosave').textContent='Автосохранено';}}catch(e){$('status').textContent=e.message;$('diagnostics').textContent='Ошибка генерации кода';}}
