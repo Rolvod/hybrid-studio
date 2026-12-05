@@ -8,16 +8,17 @@ async function test(name,fn){try{await fn();passed++;console.log('PASS '+name)}c
 const watchdog=setTimeout(()=>{console.error('FAIL timeout');app.exit(1)},180000);
 app.whenReady().then(async()=>{
 const w=new BrowserWindow({show:false,width:1440,height:900,webPreferences:{preload:path.join(root,'preload.js'),contextIsolation:true,nodeIntegration:false}});
-const errors=[];w.webContents.on('console-message',(_e,...args)=>{const d=args[0];if(typeof d==='object'?d.level==='error':d===3)errors.push(typeof d==='object'?d.message:args[1])});
+const errors=[];w.webContents.on('console-message',(_e,...args)=>{const d=args[0];if(typeof d==='object'?d.level==='error':d===3)errors.push(typeof d==='object'?d.message+' @ '+d.sourceId+':'+d.lineNumber:args[1]+' @ '+args[3]+':'+args[2])});
 const run=s=>w.webContents.executeJavaScript(s);
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function until(fn){for(let i=0;i<40;i++){if(await fn())return true;await delay(100)}return false}
 for(const lang of ['python','javascript']){
 const file=lang==='python'?'index.html':'javascript.html',rk=lang==='python'?'hs-recent':'hs-js-recent',fk=lang==='python'?'hs-fav':'hs-js-favorites';
 await test(lang+' boot',async()=>{await w.loadFile(path.join(root,file));await delay(400);assert.equal(await run('typeof ws !== "undefined" && typeof code === "function"'),true)});
 await test(lang+' empty categories and navigation',async()=>{await run('localStorage.removeItem('+JSON.stringify(rk)+');localStorage.removeItem('+JSON.stringify(fk)+')');for(let i=0;i<3;i++)for(const name of ['Недавние','Математика','Избранное','Текст']){const ok=await run('(()=>{const t=ws.getToolbox();const item=t.getToolboxItems().find(x=>x.getName?.()==='+JSON.stringify(name)+');if(!item)throw Error("Missing category");t.setSelectedItem(item);return t.getSelectedItem()===item && !!t.getFlyout()?.isVisible()})()');assert.equal(ok,true,name)}});
 await test(lang+' actual Blockly generation',async()=>{const src=await run(`(()=>{ws.clear();const b=ws.newBlock('math_number');b.setFieldValue(42,'NUM');b.initSvg();b.render();return code()})()`);assert.match(src,/42/)});
 await delay(300);
-await test(lang+' history creation',async()=>{assert.equal(await run('JSON.parse(localStorage.getItem('+JSON.stringify(rk)+')||"[]").includes("math_number")'),true)});
+await test(lang+' history creation',async()=>{assert.equal(await until(()=>run('JSON.parse(localStorage.getItem('+JSON.stringify(rk)+')||"[]").includes("math_number")')),true)});
 await test(lang+' serialization roundtrip',async()=>{assert.equal(await run(`(()=>{const s=Blockly.serialization.workspaces.save(ws);const before=code();load({language:${JSON.stringify(lang)},workspace:s});return code()===before&&ws.getAllBlocks(false).length===1})()`),true)});
 await test(lang+' invalid load preserves workspace',async()=>{assert.equal(await run(`(()=>{const before=code();try{load({language:${JSON.stringify(lang)},workspace:{blocks:{languageVersion:0,blocks:[{type:'sigma_missing_block'}]}}});return false}catch{return code()===before}})()`),true)});
 await test(lang+' block construction and serialization stress',async()=>{const result=await run(`(()=>{const failures=[];let count=0;for(const type of Object.keys(Blockly.Blocks)){const probe=new Blockly.Workspace();try{const b=probe.newBlock(type);const s=Blockly.serialization.blocks.save(b);if(!s)throw Error('no serialization');count++}catch(e){failures.push(type+': '+e.message)}finally{probe.dispose()}}return {count,failures}})()`);console.log('  blocks: '+result.count);assert.deepEqual(result.failures,[])});
