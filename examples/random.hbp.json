@@ -1,0 +1,24 @@
+{
+  "format": "hybrid-block-pack",
+  "version": 1,
+  "id": "python.random",
+  "language": "python",
+  "library": "random",
+  "blocks": [
+    {
+      "id": "randint",
+      "function": "random.randint",
+      "parameters": [
+        {
+          "name": "a",
+          "type": "integer"
+        },
+        {
+          "name": "b",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer"
+    }
+  ]
+}
