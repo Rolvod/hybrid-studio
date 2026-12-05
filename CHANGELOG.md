@@ -4,6 +4,18 @@ Restored archive snapshots, not original release dates.
 
 | Version | Main change |
 |---|---|
+| 0.9.9 | FINAL UNION: documentation, version alignment, project load validation and rollback |
+| 0.9.8 | JAVASCRIPT EQUALITY: catalog and interface parity |
+| 0.9.7.2 | Python argument socket hotfix |
+| 0.9.7.1 | Keyword and unpacking blocks, regression tests |
+| 0.9.7 | Python decorators and variadic signatures |
+| 0.9.6 | Stabilization and regression suite |
+| 0.9.5.x | HBP objects, context rules, bindings and visual previews |
+| 0.9.4.x | OOP, semantic ranking and local scopes |
+| 0.9.3 | HBP localization |
+| 0.9.2.x | Static API discovery |
+| 0.9.1.x | Pack manager, builder and templates |
+| 0.9 | HBP engine |
 | 0.8.1 | JavaScript context actions, editing tools and numeric sort |
 | 0.8.0 | JavaScript language mode |
 | 0.7.1 | Intent search improvements |

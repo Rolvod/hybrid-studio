@@ -38,3 +38,6 @@ Proposed priorities, not promised releases:
 
 ## 0.9.6 stabilization
 White preview text, bounded preview cache, observer cleanup on rerender, regression test command. Release gate: run tests, verify Python/JS save/load and HBP, validate dynamic function calls before merge. Lua deferred; mobile port after desktop validation.
+
+## 0.9.9 FINAL UNION
+Feature freeze. Candidate for main after six regression suites and manual Python/JS project round-trip, HBP and decorator checks. Pocket Edition 0.6 GREAT UNIFICATION follows; Lua remains separate. No claim of complete language support.
