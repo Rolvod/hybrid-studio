@@ -7,3 +7,6 @@ Install, update, export and remove packs; import translations independently; bui
 
 ### Template downloads
 The manager exports a language-specific valid example pack with an optional `_guide` containing supported types, constraints and localization example for AI-assisted authoring. The guide is ignored by the generator. A separate translation template is also available. The parameter form shows an inline example.
+
+## 0.9.2 discovery
+Python reads installed .py/.pyi source without importing the target. Native modules, reexports, decorators, async functions, variadic signatures and required keyword-only parameters are not supported. JavaScript reads a user-selected .d.ts file with a restricted line-based parser, not a complete TypeScript compiler. Only required positional arguments are generated. Review generated JSON before installation; discovery does not install dependencies.

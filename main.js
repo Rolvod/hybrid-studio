@@ -20,3 +20,10 @@ ipcMain.handle('studio-prompt', (event,message,value)=>{
 });
 ipcMain.handle('studio-confirm',async(e,message)=>{const w=BrowserWindow.fromWebContents(e.sender);const r=await dialog.showMessageBox(w,{type:'question',message:String(message),buttons:['Отмена','Да'],defaultId:1,cancelId:0});return r.response===1;});
 ipcMain.handle('studio-alert',async(e,message)=>{await dialog.showMessageBox(BrowserWindow.fromWebContents(e.sender),{type:'info',message:String(message),buttons:['OK']});});
+
+ipcMain.handle('hbp-discover',async(e,lang,lib)=>{
+ if(typeof lib!=='string'||lib.length>150||!/^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*$/.test(lib))throw Error('Invalid library name');
+ if(lang==='javascript'){const pick=await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender),{properties:['openFile'],filters:[{name:'TypeScript declarations',extensions:['ts']}]});if(pick.canceled)return null;return require('./discover').discoverJS(lib,pick.filePaths[0]);}
+ if(lang!=='python')throw Error('Unsupported language');
+ return new Promise((resolve,reject)=>{const proc=spawn(process.platform==='win32'?'python':'python3',['-I','-S',path.join(__dirname,'discover.py'),lib],{windowsHide:true});let out='',err='';const timer=setTimeout(()=>{proc.kill();reject(Error('Discovery timed out'))},10000);proc.stdout.on('data',d=>{out+=d;if(out.length>3000000)proc.kill()});proc.stderr.on('data',d=>{err=(err+d).slice(-2000)});proc.on('error',e=>{clearTimeout(timer);reject(e)});proc.on('close',()=>{clearTimeout(timer);try{const data=JSON.parse(out);if(data.error)throw Error(data.error);resolve(data)}catch(e){reject(Error(err||e.message))}})});
+});

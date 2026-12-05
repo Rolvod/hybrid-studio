@@ -1,0 +1,1 @@
+const assert=require('node:assert/strict');const {scanDeclarations}=require('./discover');const r=scanDeclarations('export declare function add(a: number, b: number): number;\nexport function bad(x: () => void): void;','demo');assert.equal(r.blocks.length,1);assert.equal(r.blocks[0].parameters.length,2);console.log('discovery test passed');

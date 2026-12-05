@@ -8,3 +8,15 @@ Proposed priorities, not promised releases:
 - Add reproducible dependency installation and cross-platform builds.
 - Evaluate additional languages and library integration after core workflows stabilize.
 - Measure usability with real programming tasks before making effectiveness claims.
+
+## December 2026 development plan
+- 0.9 EXTENSIONS OF THE WORLD, UNITE! — declarative HBP engine (initial test passed).
+- 0.9.1 POWER TO THE DEVELOPERS — manager, builder and AI templates (manual import tested).
+- 0.9.2 LIBRARY INDUSTRIALIZATION — conservative static Python and JS API discovery; verify on Linux and Windows.
+- 0.9.3 INTERNATIONALISM — separate localization, category names, search hints.
+- Feature freeze and stability testing; preserve existing projects.
+- Optional 0.10 LUA AMATEURA — Lua core after stability.
+- Optional 0.10.1 FROM LUA WITH LÖVE — LÖVE integration experiment.
+- 1.0 GENESIS — stable release after tests, documentation and packaging. No fixed release promise.
+- Pocket Edition: port compatible HBP functionality after desktop stabilization; separate repository.
+- HCH: explore common HBP ecosystem later.
