@@ -5,7 +5,7 @@ function shape(B,type){if(cache.has(type))return cache.get(type);const w=new B.W
 function compatible(B,target,s){if(!s)return false;const C=B.ConnectionType;if(target.type===C.INPUT_VALUE?s.type!==C.OUTPUT_VALUE:s.type!==C.PREVIOUS_STATEMENT)return false;const a=target.getCheck()||[];return !a.length||!s.checks.length||a.some(x=>s.checks.includes(x))}
 function classBody(owner,target){return /_oop_class$/.test(owner?.type||'')&&owner.getInput('BODY')?.connection===target}
 function scopeOf(b){for(let x=b;x;x=x.getSurroundParent?.())if(/_scope_def$|_oop_(method|constructor)$|^procedures_def/.test(x.type))return x;return null}
-function bindings(owner){const result=new Map(),sc=scopeOf(owner);if(sc){for(const name of [...(sc.getVars?.()||[]),...String(sc.getFieldValue('PARAMS')||'').split(',')].map(x=>x.trim()).filter(Boolean))result.set(name,'Аргумент');for(const b of sc.getDescendants(false))if(scopeOf(b)===sc&&/^(hs_local_set|hs_local_change|hs_scope_set|js_scope_set)$/.test(b.type)){const n=b.getFieldValue('NAME');if(n&&!result.has(n))result.set(n,'Локальная переменная')}}
+function bindings(owner){const result=new Map(),sc=scopeOf(owner);if(sc){for(const name of [...(sc.getVars?.()||[]),...String(sc.getFieldValue('PARAMS')||'').split(',')].map(x=>x.trim()).filter(Boolean))result.set(name.replace(/^\*+/,''),name.startsWith('**')?'Словарь аргументов':name.startsWith('*')?'Кортеж аргументов':'Аргумент');for(const b of sc.getDescendants(false))if(scopeOf(b)===sc&&/^(hs_local_set|hs_local_change|hs_scope_set|js_scope_set)$/.test(b.type)){const n=b.getFieldValue('NAME');if(n&&!result.has(n))result.set(n,'Локальная переменная')}}
 for(let x=owner;x&&x!==sc;x=x.getSurroundParent?.())if(/_scope_(for|each)$|^hs_local_foreach$/.test(x.type)){const n=x.getFieldValue('NAME');if(n)result.set(n,'Счётчик')}
 return result}
 function legacy(t){return /^(hs_return|hs_local_(get|set|change|foreach)|(?:hs|js)_oop_return)$/.test(t)}
@@ -14,7 +14,7 @@ if(!target)return rows;
 const p=ctx.lang==='python'?'hs_':'js_',oop=p+'oop_',sc=p+'scope_',body=classBody(ctx.owner,target),value=target.type===B.ConnectionType.INPUT_VALUE;
 const node=(type,fields={},inputs={})=>({type,fields,inputs});
 const add=(label,type,fields={},inputs={})=>rows.push({label,example:label,n:node(type,fields,inputs),keywords:label,type});
-if(body){ctx.hint='Добавить в класс';return ['constructor','method'].map(k=>({label:labels[oop+k],example:k==='constructor'?'__init__ / constructor':'method(...)',n:node(oop+k),keywords:'класс метод конструктор функция',type:oop+k})).filter(r=>compatible(B,target,shape(B,r.n.type)))}
+if((target.getCheck()||[]).includes('HS_DECORATOR')){ctx.hint='Добавить декоратор';return [{label:'Добавить декоратор',example:'@decorator',n:node('hs_scope_decorator'),type:'hs_scope_decorator',keywords:'декоратор decorator'}]}if(body){ctx.hint='Добавить в класс';return ['constructor','method'].map(k=>({label:labels[oop+k],example:k==='constructor'?'__init__ / constructor':'method(...)',n:node(oop+k),keywords:'класс метод конструктор функция',type:oop+k})).filter(r=>compatible(B,target,shape(B,r.n.type)))}
 const seen=new Set(rows.map(r=>r.n?.type));
 for(const d of catalog)if(!seen.has(d.type)){add(d.label.replace(/%\d+/g,'□'),d.type);seen.add(d.type)}
 const names=bindings(ctx.owner);if(value){for(const [name,kind] of names)add(kind+' '+name,sc+'get',{NAME:name});}
