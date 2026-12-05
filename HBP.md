@@ -13,3 +13,6 @@ Python reads installed .py/.pyi source without importing the target. Native modu
 
 ## 0.9.2.1
 Python discovery adds distribution aliases, common Linux paths, explicit reexports, constructors with explicit positional signatures and required/full positional variants. Variadic and keyword-only arguments are omitted rather than represented as sockets. Methods and decorators remain unsupported. No target package import during scanning.
+
+## 0.9.3 INTERNATIONALISM
+Optional localization `_meta: {name, description}` controls category display. Translation templates cover every block and parameter. Save translation independently of installed pack. Original-name mode preserves translated search keywords. No automatic machine translation; use an external translator or edit JSON. Existing block IDs and generated calls remain unchanged.

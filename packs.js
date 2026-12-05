@@ -13,18 +13,32 @@ function validate(p){
  }return p;
 }
 const key=p=>'hbp_'+p.id.replace(/\./g,'_d_')+'_';
-function register(p,B,G,O,specs,locale={}){
+function translationTemplate(p,locale={}){
+ const out={_meta:{name:locale._meta?.name||p.id,description:locale._meta?.description||''}};
+ for(const b of p.blocks){const t=locale[b.id]||{};out[b.id]={name:t.name||b.function,description:t.description||b.function,parameters:Object.fromEntries(b.parameters.map(a=>[a.name,t.parameters?.[a.name]||a.name])),keywords:Array.isArray(t.keywords)?t.keywords:[b.function]};}
+ return out;
+}
+function validateLocale(p,l){
+ if(!l||typeof l!=='object'||Array.isArray(l))throw Error('Неверный формат перевода');
+ for(const [id,t] of Object.entries(l)){if(!t||typeof t!=='object'||Array.isArray(t))throw Error('Неверный перевод: '+id);
+ if(id!=='_meta'&&!p.blocks.some(b=>b.id===id))throw Error('Неизвестный ID блока: '+id);
+ for(const k of ['name','description'])if(t[k]!==undefined&&typeof t[k]!=='string')throw Error('Ожидается текст: '+id+'.'+k);
+ if(t.keywords!==undefined&&(!Array.isArray(t.keywords)||t.keywords.some(k=>typeof k!=='string')))throw Error('Неверные ключевые слова: '+id);
+ if(t.parameters!==undefined){if(!t.parameters||typeof t.parameters!=='object'||Array.isArray(t.parameters))throw Error('Неверные параметры: '+id);const b=p.blocks.find(b=>b.id===id);for(const [k,v] of Object.entries(t.parameters))if(!b?.parameters.some(a=>a.name===k)||typeof v!=='string')throw Error('Неверный параметр: '+id+'.'+k);}
+ }return l;
+}
+function register(p,B,G,O,specs,locale={},original=false){
  validate(p);for(const b of p.blocks){const type=key(p)+b.id;if(B.Blocks[type])throw Error('Duplicate block '+type);}
- for(const b of p.blocks){const type=key(p)+b.id,t=Object.hasOwn(locale,b.id)&&locale[b.id]?locale[b.id]:{},label=String(t.name||b.function).replace(/%/g,'%%'),params=b.parameters;
- const message=label+params.map((a,i)=>' '+String(t.parameters?.[a.name]||a.name).replace(/%/g,'%%')+' %'+(i+1)).join('');
- B.defineBlocksWithJsonArray([{type,message0:message,args0:params.map((a,i)=>({type:'input_value',name:'ARG'+i,check:types[a.type]})),colour:195,inputsInline:false,tooltip:String(t.description||b.function),...(b.returns==='void'?{previousStatement:null,nextStatement:null}:{output:types[b.returns]})}]);
+ for(const b of p.blocks){const type=key(p)+b.id,t=Object.hasOwn(locale,b.id)&&locale[b.id]?locale[b.id]:{},label=String((!original&&t.name)||b.function).replace(/%/g,'%%'),params=b.parameters;
+ const message=label+params.map((a,i)=>' '+String((!original&&t.parameters?.[a.name])||a.name).replace(/%/g,'%%')+' %'+(i+1)).join('');
+ B.defineBlocksWithJsonArray([{type,message0:message,args0:params.map((a,i)=>({type:'input_value',name:'ARG'+i,check:types[a.type]})),colour:195,inputsInline:false,tooltip:String((!original&&t.description)||b.function),...(b.returns==='void'?{previousStatement:null,nextStatement:null}:{output:types[b.returns]})}]);
  G.forBlock[type]=(block,g)=>{if(p.library){const lib=p.library;if(p.language==='python')g.definitions_['hbp_import_'+lib]='import '+lib;else g.definitions_['hbp_import_'+lib]='const '+lib+' = require('+JSON.stringify(lib)+');';}
  const args=params.map((a,i)=>g.valueToCode(block,'ARG'+i,O.NONE)||(p.language==='python'?'None':'undefined'));const call=b.function+'('+args.join(', ')+')';return b.returns==='void'?call+'\n':[call,O.ATOMIC];};
- specs.push({type,cat:'Расширения',label:message,keywords:[b.function,t.description,...(Array.isArray(t.keywords)?t.keywords:[])].join(' '),example:b.function});
+ specs.push({type,cat:'Расширения',label:message,keywords:[b.function,t.name,t.description,...params.map(a=>a.name),...Object.values(t.parameters||{}),...(Array.isArray(t.keywords)?t.keywords:[])].join(' '),example:b.function});
  }return p.blocks.map(b=>({kind:'block',type:key(p)+b.id}));
 }
-function read(lang){try{return JSON.parse(localStorage.getItem('hbp:'+lang)||'[]')}catch{return []}}
-function boot(lang,B,G,O,specs){const groups=[];for(const entry of read(lang)){try{if(entry.pack.language!==lang)continue;groups.push({kind:'category',name:entry.pack.id,colour:195,contents:register(entry.pack,B,G,O,specs,entry.locale||{})})}catch(e){console.error('HBP',e)}}return groups;}
+function read(lang){try{const a=JSON.parse(localStorage.getItem('hbp:'+lang)||'[]');return Array.isArray(a)?a:[]}catch{return []}}
+function boot(lang,B,G,O,specs){const groups=[],original=localStorage.getItem('hbp:original:'+lang)==='1';for(const entry of read(lang)){try{if(entry.pack.language!==lang)continue;groups.push({kind:'category',name:(!original&&entry.locale?._meta?.name)||entry.pack.id,colour:195,contents:register(entry.pack,B,G,O,specs,entry.locale||{},original)})}catch(e){console.error('HBP',e)}}return groups;}
 function template(lang){
  const py=lang==='python', library=py?'math':'Math';
  const blocks=py?[
@@ -53,19 +67,19 @@ function manager(lang){
  const area=(label,rows)=>{el('label',label);const n=el('textarea');n.rows=rows;return n};
  const download=(name,data)=>{const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
  const entries=read(lang);el('h2','Hybrid Block Packs · '+lang);btn('Закрыть',()=>panel.remove());
- const status=el('p');const fail=e=>{status.textContent=e.message||String(e)};
+ const original=localStorage.getItem('hbp:original:'+lang)==='1';btn(original?'Показать переводы':'Показать оригинальные названия',()=>{localStorage.setItem('hbp:original:'+lang,original?'0':'1');location.reload()});el('small','Переключение меняет только отображение. Поиск учитывает оба варианта.');const status=el('p');const fail=e=>{status.textContent=e.message||String(e)};
  const list=el('div');el('h3','Установленные пакеты',list);
  btn('Скачать шаблон JSON для ИИ',()=>download('hybrid-'+lang+'.template.json',template(lang)));btn('Скачать шаблон перевода',()=>download('hybrid-'+lang+'.ru.json',template(lang)._guide.localizationExample));el('small','Шаблон содержит рабочие примеры, допустимые типы и правила генерации.');
  const input=area('JSON пакета',10),loc=area('Отдельный JSON перевода',5);
  function load(entry){input.value=JSON.stringify(entry.pack,null,2);loc.value=JSON.stringify(entry.locale||{},null,2)}
  function active(pack){const prefix=key(pack);const saved=localStorage.getItem(lang==='python'?'hybrid-v2':'hybrid-js-v1')||'';return saved.includes('"type":"'+prefix)}
  function persist(next){localStorage.setItem('hbp:'+lang,JSON.stringify(next));location.reload()}
- for(const entry of entries){const row=el('div','',list);row.className='hbpRow';el('strong',entry.pack.id,row);btn('Редактировать',()=>load(entry),row);btn('JSON',()=>download(entry.pack.id+'.hbp.json',entry.pack),row);btn('Перевод',()=>download(entry.pack.id+'.ru.json',entry.locale||{}),row);btn('Удалить',async()=>{try{if(active(entry.pack))throw Error('Сначала уберите блоки пакета из текущего проекта и сохраните резервную копию.');if(await studio.confirm('Удалить '+entry.pack.id+'? Другие проекты могут требовать этот пакет.'))persist(entries.filter(x=>x!==entry))}catch(e){fail(e)}},row)}
+ for(const entry of entries){const row=el('div','',list);row.className='hbpRow';el('strong',(entry.locale?._meta?.name||entry.pack.id)+' · '+entry.pack.id,row);btn('Редактировать',()=>load(entry),row);btn('JSON',()=>download(entry.pack.id+'.hbp.json',entry.pack),row);btn('Перевод',()=>download(entry.pack.id+'.ru.json',entry.locale||{}),row);btn('Шаблон всех блоков',()=>download(entry.pack.id+'.translation.json',translationTemplate(entry.pack,entry.locale)),row);btn('Удалить',async()=>{try{if(active(entry.pack))throw Error('Сначала уберите блоки пакета из текущего проекта и сохраните резервную копию.');if(await studio.confirm('Удалить '+entry.pack.id+'? Другие проекты могут требовать этот пакет.'))persist(entries.filter(x=>x!==entry))}catch(e){fail(e)}},row)}
  if(!entries.length)el('p','Нет расширений',list);
  function file(label,target){el('label',label);const f=el('input');f.type='file';f.accept='.json';f.onchange=async()=>{try{if(f.files[0])target.value=await f.files[0].text()}catch(e){fail(e)}}}
  file('Загрузить пакет',input);file('Загрузить перевод',loc);
- function parsed(){const pack=validate(JSON.parse(input.value));if(pack.language!==lang)throw Error('Неверный язык');const locale=loc.value.trim()?JSON.parse(loc.value):{};if(!locale||typeof locale!=='object'||Array.isArray(locale)||Object.values(locale).some(v=>!v||typeof v!=='object'||Array.isArray(v)))throw Error('Неверный формат перевода');return {pack,locale}}
- btn('Проверить',()=>{try{parsed();status.textContent='JSON корректен'}catch(e){fail(e)}});
+ function parsed(){const pack=validate(JSON.parse(input.value));if(pack.language!==lang)throw Error('Неверный язык');const locale=loc.value.trim()?JSON.parse(loc.value):{};if(!locale||typeof locale!=='object'||Array.isArray(locale)||Object.values(locale).some(v=>!v||typeof v!=='object'||Array.isArray(v)))throw Error('Неверный формат перевода');return {pack,locale:validateLocale(pack,locale)}}
+ btn('Шаблон перевода текущего пакета',()=>{try{const e=parsed();download(e.pack.id+'.translation.json',translationTemplate(e.pack,e.locale))}catch(e){fail(e)}});el('small','Для ИИ: переведите только значения name, description, parameters и keywords. Не меняйте ключи JSON. _meta задаёт название и описание категории.');btn('Сохранить только перевод',()=>{try{const p=validate(JSON.parse(input.value)),old=entries.find(x=>x.pack.id===p.id);if(!old)throw Error('Сначала установите пакет');const locale=validateLocale(old.pack,JSON.parse(loc.value||'{}'));persist(entries.map(x=>x===old?{pack:old.pack,locale}:x))}catch(e){fail(e)}});btn('Проверить',()=>{try{parsed();status.textContent='JSON корректен'}catch(e){fail(e)}});
  btn('Экспорт JSON',()=>{try{const e=parsed();download(e.pack.id+'.hbp.json',e.pack);download(e.pack.id+'.ru.json',e.locale)}catch(e){fail(e)}});
  btn('Установить / обновить',async()=>{try{const e=parsed(),old=entries.find(x=>x.pack.id===e.pack.id);if(entries.some(x=>x!==old&&key(x.pack)===key(e.pack)))throw Error('Конфликт ID');if(old&&active(old.pack)&&JSON.stringify(old.pack)!==JSON.stringify(e.pack))throw Error('Сначала уберите блоки пакета из текущего проекта. Перевод можно обновлять отдельно.');if(old&&!await studio.confirm('Обновить '+e.pack.id+'?'))return;persist([...entries.filter(x=>x!==old),e])}catch(e){fail(e)}});
  const auto=el('details');el('summary','Автоматический импорт библиотеки',auto);const moduleName=field('Имя библиотеки',lang==='python'?'statistics':'example',auto);el('small',lang==='python'?'Чтение исходников Python без импорта модуля.':'Выберите локальный файл деклараций .d.ts. Поддерживаются простые экспортируемые функции.',auto);
@@ -77,5 +91,5 @@ function manager(lang){
  document.body.append(panel);
  };
 }
-const api={validate,register,boot,manager,template};if(typeof module!=='undefined')module.exports=api;else root.HBP=api;
+const api={validate,register,boot,manager,template,translationTemplate,validateLocale};if(typeof module!=='undefined')module.exports=api;else root.HBP=api;
 })(globalThis);

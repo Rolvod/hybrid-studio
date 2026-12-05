@@ -22,3 +22,6 @@ Proposed priorities, not promised releases:
 - HCH: explore common HBP ecosystem later.
 
 - 0.9.2.1 INDUSTRIAL OPTIMIZATION — broaden static Python discovery before localization; test json, bs4 and fastapi.
+
+- 0.9.3 INTERNATIONALISM: localization templates, category names, original display mode and independent translation updates.
+- Proposed next: 0.9.4 OBJECT REVOLUTION; 0.9.5 OBJECT INDUSTRIALIZATION before optional Lua.
