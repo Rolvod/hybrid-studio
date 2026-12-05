@@ -1,0 +1,20 @@
+(function(root){
+function install(lang,B,G,O,specs){
+const py=lang==='python',p=py?'hs_scope_':'js_scope_',F=(name,text)=>({type:'field_input',name,text}),V=name=>({type:'input_value',name}),S=name=>({type:'input_statement',name});
+const reserved=new Set((py?'False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield':'await break case catch class const continue debugger default delete do else enum export extends false finally for function if import in instanceof let new null return super switch this throw true try typeof var void while with yield').split(' '));
+function id(x){x=String(x).trim();if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(x)||reserved.has(x))throw Error('Недопустимое имя: '+x);return x}
+function args(x){const a=x.trim()?x.split(',').map(id):[];if(new Set(a).size!==a.length)throw Error('Повтор аргумента');return a}
+function owner(b){for(let x=b.getSurroundParent();x;x=x.getSurroundParent())if(x.type===p+'def'||/^(procedures_def|hs_oop_(method|constructor)|js_oop_(method|constructor))/.test(x.type))return x;return null}
+function loops(b){const a=[];for(let x=b.getSurroundParent();x&&x!==owner(b);x=x.getSurroundParent())if([p+'for',p+'each'].includes(x.type))a.push(x);return a}
+function local(b,n){const o=owner(b);if(!o&&!loops(b).some(x=>x.getFieldValue('NAME')===n))throw Error('Локальное значение доступно внутри функции, метода или цикла');return n}
+function add(k,label,fields,out,fn,cat='Локальные переменные'){const type=p+k;B.defineBlocksWithJsonArray([{type,message0:label,args0:fields,colour:cat==='Функции'?285:cat==='Циклы'?165:35,inputsInline:false,...(out?{output:null}:{previousStatement:null,nextStatement:null})}]);G.forBlock[type]=(b,g)=>{const f=n=>b.getFieldValue(n),v=(n,d=py?'None':'undefined')=>g.valueToCode(b,n,O.NONE)||d,s=n=>g.statementToCode(b,n)||(py?'    pass\n':'');const c=fn(b,f,v,s);return out?[c,O.ATOMIC]:c+'\n'};specs.push({type,cat,label:label.replace(/%\d+/g,''),keywords:label+' local scope',example:label})}
+add('def','функция %1 аргументы (через запятую) %2 выполнить %3',[F('NAME','calculate'),F('PARAMS','x, y'),S('BODY')],false,(b,f,v,s)=>{const n=id(f('NAME')),a=args(f('PARAMS')).join(', ');return py?'def '+n+'('+a+'):\n'+s('BODY'):'function '+n+'('+a+') {\n'+s('BODY')+'}'},'Функции');
+add('get','локальное значение %1',[F('NAME','x')],true,(b,f)=>local(b,id(f('NAME'))));
+add('set','задать локальную %1 = %2',[F('NAME','result'),V('VALUE')],false,(b,f,v)=>{const n=local(b,id(f('NAME')));return py?n+' = '+v('VALUE'): 'var '+n+' = '+v('VALUE')+';'});
+add('return','вернуть результат %1',[V('VALUE')],false,(b,f,v)=>{if(!owner(b))throw Error('Возврат только внутри функции или метода');return 'return '+v('VALUE')+(py?'':';')},'Функции');
+add('for','счётчик %1 от %2 до (не включая) %3 выполнить %4',[F('NAME','i'),V('FROM'),V('TO'),S('BODY')],false,(b,f,v,s)=>{const n=id(f('NAME'));return py?'for '+n+' in range('+v('FROM','0')+', '+v('TO','10')+'):\n'+s('BODY'):'for (let '+n+' = '+v('FROM','0')+'; '+n+' < '+v('TO','10')+'; '+n+'++) {\n'+s('BODY')+'}'},'Циклы');
+add('each','для каждого локального %1 в %2 выполнить %3',[F('NAME','item'),V('LIST'),S('BODY')],false,(b,f,v,s)=>{const n=id(f('NAME'));return py?'for '+n+' in '+v('LIST','[]')+':\n'+s('BODY'):'for (let '+n+' of '+v('LIST','[]')+') {\n'+s('BODY')+'}'},'Циклы');
+for(let n=0;n<=6;n++)for(const out of [true,false])add('call'+n+(out?'':'_stmt'),'вызвать функцию %1'+Array.from({length:n},(_,i)=>' %'+(i+2)).join('')+(out?' (результат)':''),[F('NAME','calculate'),...Array.from({length:n},(_,i)=>V('A'+i))],out,(b,f,v)=>{const name=id(f('NAME'));const def=b.workspace.getAllBlocks(false).find(x=>x.type===p+'def'&&x.getFieldValue('NAME')===name);if(def&&args(def.getFieldValue('PARAMS')).length!==n)throw Error('Функция '+name+': выберите вызов с '+args(def.getFieldValue('PARAMS')).length+' аргументами');return name+'('+Array.from({length:n},(_,i)=>v('A'+i)).join(', ')+')'+(!out&&!py?';':'')},'Функции');
+}
+root.HSScope={install};
+})(globalThis);
