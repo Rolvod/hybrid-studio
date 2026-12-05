@@ -25,3 +25,5 @@ Proposed priorities, not promised releases:
 
 - 0.9.3 INTERNATIONALISM: localization templates, category names, original display mode and independent translation updates.
 - Proposed next: 0.9.4 OBJECT REVOLUTION; 0.9.5 OBJECT INDUSTRIALIZATION before optional Lua.
+
+- 0.9.4 OBJECT REVOLUTION: shared Python/JS class, constructor, method, property, instance, inheritance and super blocks. Initial fixed arity 0–4 calls. Context inference and library instance methods deferred.

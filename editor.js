@@ -101,6 +101,7 @@ add('Локальные переменные','hs_local_foreach','для каж�
 G.forBlock.hs_local_foreach=(b,g)=>`for ${localName(b)} in ${g.valueToCode(b,'X',O.NONE)||'[]'}:\n${g.statementToCode(b,'BODY')||'    pass\n'}`;
 const builtin={Математика:['math_number','math_arithmetic','math_single','math_round','math_number_property'],Логика:['controls_if','logic_compare','logic_operation','logic_negate','logic_boolean','logic_null'],Циклы:['controls_repeat_ext','controls_whileUntil','controls_for','controls_flow_statements'],Строки:['text','text_join','text_length','text_isEmpty'],Списки:['lists_create_with','lists_repeat','lists_length','lists_isEmpty','lists_getIndex','lists_setIndex']};
 const group=(name,colour,contents)=>({kind:'category',name,colour,contents});
+HSOOP.install('python',Blockly,G,O,specs);
 const hbpGroups=HBP.boot('python',Blockly,G,O,specs);
 const items=(c)=>[...(builtin[c]||[]),...specs.filter(x=>x.cat===c).map(x=>x.type)].map(type=>({kind:'block',type}));
 const toolbox={kind:'categoryToolbox',contents:[
@@ -108,6 +109,7 @@ const toolbox={kind:'categoryToolbox',contents:[
 group('Переменные','#d59a52',[{kind:'category',name:'Общие',custom:'VARIABLE'},group('Изменить значение','#d59a52',items('Переменные')),group('Внутри функции','#d59a52',items('Локальные переменные'))]),
 group('Ввод и вывод','#579ddd',items('Ввод')),group('Управление','#d3b44e',[group('Условия и логика','#d3b44e',items('Логика')),group('Циклы','#4ca88d',items('Циклы'))]),group('Математика','#60b77e',items('Математика')),group('Текст','#ad83d5',items('Строки')),group('Коллекции','#d17eaa',['Списки','Словари','Множества и кортежи'].map(c=>group(c,'#d17eaa',items(c)))),group('Функции','#aa76cb',[{kind:'category',name:'Создать и вызвать',custom:'PROCEDURE'},group('Вернуть результат','#aa76cb',items('Функции'))]),group('Файлы','#6baeb9',items('Файлы')),group('Библиотеки','#7694b7',items('Библиотеки')),group('Расширенные','#a1aabb',['Встроенные функции','Исключения','Дополнительно'].map(c=>group(c,'#a1aabb',items(c))))]};
 const theme=Blockly.Theme.defineTheme('hybrid',{base:Blockly.Themes.Classic,componentStyles:{workspaceBackgroundColour:'#171d28',toolboxBackgroundColour:'#242c3a',toolboxForegroundColour:'#e5eaf4',flyoutBackgroundColour:'#303a4a',flyoutForegroundColour:'#fff',scrollbarColour:'#67758a',insertionMarkerColour:'#fff',insertionMarkerOpacity:.35}});
+toolbox.contents.push(group('ООП','#aa76cb',items('ООП')));
 if(hbpGroups.length)toolbox.contents.push({kind:'category',name:'Расширения',colour:195,contents:hbpGroups});
 const ws=Blockly.inject('canvas',{toolbox,theme,oneBasedIndex:false,trashcan:false,zoom:{controls:false,wheel:true,startScale:.9,maxScale:2,minScale:.3},move:{scrollbars:true,drag:true,wheel:false},grid:{spacing:24,length:2,colour:'#354155',snap:false}});
 // A Python call is an expression even when the definition uses a statement return.
