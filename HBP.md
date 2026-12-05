@@ -10,3 +10,6 @@ The manager exports a language-specific valid example pack with an optional `_gu
 
 ## 0.9.2 discovery
 Python reads installed .py/.pyi source without importing the target. Native modules, reexports, decorators, async functions, variadic signatures and required keyword-only parameters are not supported. JavaScript reads a user-selected .d.ts file with a restricted line-based parser, not a complete TypeScript compiler. Only required positional arguments are generated. Review generated JSON before installation; discovery does not install dependencies.
+
+## 0.9.2.1
+Python discovery adds distribution aliases, common Linux paths, explicit reexports, constructors with explicit positional signatures and required/full positional variants. Variadic and keyword-only arguments are omitted rather than represented as sockets. Methods and decorators remain unsupported. No target package import during scanning.

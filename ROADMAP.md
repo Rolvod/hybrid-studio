@@ -20,3 +20,5 @@ Proposed priorities, not promised releases:
 - 1.0 GENESIS — stable release after tests, documentation and packaging. No fixed release promise.
 - Pocket Edition: port compatible HBP functionality after desktop stabilization; separate repository.
 - HCH: explore common HBP ecosystem later.
+
+- 0.9.2.1 INDUSTRIAL OPTIMIZATION — broaden static Python discovery before localization; test json, bs4 and fastapi.
