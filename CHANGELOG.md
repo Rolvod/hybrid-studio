@@ -1,3 +1,9 @@
+## 0.10.1.1 — WELCOME BACK
+
+- Remember last project root in Electron user data.
+- Restore per-language tabs, active document and expanded folders.
+- Store draft separately from visual files; skip missing files on restore.
+
 ## 0.10.1 — MY FILES
 
 - Visual file tabs, independent workspace snapshots, periodic save and explicit save.
