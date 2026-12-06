@@ -1,3 +1,7 @@
+## 0.11.0.2 — VARIABLE FIX
+
+- Connect Lua Blockly prompt, confirmation and alert dialogs to the existing Electron IPC dialogs before workspace initialization.
+
 ## 0.11.0.1 — LUA AWAKENING
 
 - Reuse the desktop JavaScript shell, dark Blockly theme, SVG controls, persistent splitters, basic block search and project file handling for Lua. Lua semantic imports and HBP remain pending.

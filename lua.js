@@ -1,3 +1,6 @@
+Blockly.dialog.setPrompt((m,v,cb)=>studio.prompt(m,v).then(cb,()=>cb(null)));
+Blockly.dialog.setConfirm((m,cb)=>studio.confirm(m).then(cb,()=>cb(false)));
+Blockly.dialog.setAlert((m,cb)=>studio.alert(m).finally(()=>cb?.()));
 const B=Blockly,G=new B.Generator('Lua');G.INDENT='  ';const val=(b,n,d='nil')=>G.valueToCode(b,n,99)||d;const body=(b,n)=>G.statementToCode(b,n);const names=new Map();const id=b=>names.get(b.getFieldValue('VAR'))||'v_missing';G.init=w=>{names.clear();w.getVariableMap().getAllVariables().forEach((v,i)=>names.set(v.getId(),'v_'+i+'_'+v.name.replace(/[^a-zA-Z0-9_]/g,'_')))};G.scrub_=(b,c,only)=>c+(!only&&b.getNextBlock()?G.blockToCode(b.getNextBlock()):'');G.finish=c=>c;const defs=[
 ['lua_print','вывести %1',[{type:'input_value',name:'X'}],null,210],
 ['lua_input','прочитать строку',[], 'String',210],
