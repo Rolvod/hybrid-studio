@@ -1,5 +1,9 @@
 const {app,BrowserWindow,ipcMain,dialog}=require('electron');const {spawn}=require('child_process');const path=require('path');let child;const roots=new Map();const {tree}=require('./project-root');
 ipcMain.handle('project-open',async e=>{const pick=await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender),{properties:['openDirectory']});if(pick.canceled)return null;const root=await require('node:fs/promises').realpath(pick.filePaths[0]);const data=await tree(root);roots.set(e.sender.id,root);e.sender.once('destroyed',()=>roots.delete(e.sender.id));return data});
+const pf=require('./project-files');function projectRoot(e){const root=roots.get(e.sender.id);if(!root)throw Error('Сначала откройте папку');return root}
+ipcMain.handle('project-read',(e,rel)=>pf.read(projectRoot(e),rel));
+ipcMain.handle('project-create',(e,rel,kind,content)=>pf.create(projectRoot(e),rel,kind,content));
+ipcMain.handle('project-save',(e,rel,content,expected)=>pf.save(projectRoot(e),rel,content,expected));
 ipcMain.handle('project-tree',e=>{const root=roots.get(e.sender.id);return root?tree(root):null});
 ipcMain.handle('project-close',e=>{roots.delete(e.sender.id);return true});
 app.whenReady().then(()=>{const w=new BrowserWindow({width:1440,height:900,webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false}});w.loadFile('index.html');});

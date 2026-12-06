@@ -1,3 +1,9 @@
+## 0.10.1 — MY FILES
+
+- Visual file tabs, independent workspace snapshots, periodic save and explicit save.
+- Create visual files and folders; read-only text preview; export sibling source with overwrite confirmation.
+- Root-relative file operations with traversal and symlink checks.
+
 ## 0.10 — WHERE AM I?
 
 - Open a project folder, browse a bounded directory tree, refresh or close it.
