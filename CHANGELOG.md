@@ -1,3 +1,7 @@
+## 0.11 — LUA AMATEURA (experimental)
+
+- Standalone Lua editor, basic blocks, generator, save/export and external Lua runtime. Project integration, HBP and semantic context pending.
+
 ## 0.10.5.1 — MORE SPACE
 
 - Resizable explorer, source panel and terminal with persistent layout, keyboard resizing and double-click reset.
