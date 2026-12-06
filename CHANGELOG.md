@@ -1,3 +1,8 @@
+## 0.11.1 — FROM LUA WITH LÖVE
+
+- Readable Lua variable names, local declarations, functions, table operations, iteration, standard library blocks and require.
+- Lua executable fallback and language-aware project labels.
+
 ## 0.11.0.2 — VARIABLE FIX
 
 - Connect Lua Blockly prompt, confirmation and alert dialogs to the existing Electron IPC dialogs before workspace initialization.
