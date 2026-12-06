@@ -3,6 +3,9 @@ on:
   push:
     paths:
       - 'koe-desktop.cjs'
+      - 'main.js'
+      - 'semantic.js'
+      - 'context-rules.js'
       - '.github/workflows/koe-desktop.yml'
   workflow_dispatch:
     inputs:

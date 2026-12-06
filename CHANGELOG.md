@@ -1,3 +1,9 @@
+## 0.9.9.5 — HUMANIZATION
+
+- UTF-8 Python subprocess I/O and streaming decoding.
+- Prioritize known constructors in untyped value context; show parameter names in call preview.
+- Unicode and constructor priority regression tests.
+
 # Changelog
 
 Restored archive snapshots, not original release dates.
