@@ -1,7 +1,12 @@
 Blockly.dialog.setPrompt((m,v,cb)=>studio.prompt(m,v).then(cb,()=>cb(null)));
 Blockly.dialog.setConfirm((m,cb)=>studio.confirm(m).then(cb,()=>cb(false)));
 Blockly.dialog.setAlert((m,cb)=>studio.alert(m).finally(()=>cb?.()));
-const B=Blockly,G=new B.Generator('Lua');G.INDENT='  ';const val=(b,n,d='nil')=>G.valueToCode(b,n,99)||d;const body=(b,n)=>G.statementToCode(b,n);const names=new Map();const id=b=>names.get(b.getFieldValue('VAR'))||'v_missing';const reserved=new Set('and break do else elseif end false for function goto if in local nil not or repeat return then true until while print io math string table require pairs ipairs tonumber tostring type _ENV _G'.split(' '));function safeName(n){n=String(n).trim().replace(/[^a-zA-Z0-9_]/g,'_');if(!/^[a-zA-Z_]/.test(n))n='v_'+n;if(reserved.has(n))n+='_';return n||'value'}G.init=w=>{names.clear();const used=new Set(reserved);for(const v of w.getVariableMap().getAllVariables()){const base=safeName(v.name);let n=base,i=2;while(used.has(n))n=base+'_'+i++;used.add(n);names.set(v.getId(),n)}};G.scrub_=(b,c,only)=>c+(!only&&b.getNextBlock()?G.blockToCode(b.getNextBlock()):'');G.finish=c=>c;const defs=[
+const B=Blockly,G=new B.Generator('Lua');G.INDENT='  ';const val=(b,n,d='nil')=>G.valueToCode(b,n,99)||d;const body=(b,n)=>G.statementToCode(b,n);const names=new Map();const id=b=>names.get(b.getFieldValue('VAR'))||'v_missing';const reserved=new Set('and break do else elseif end false for function goto if in local nil not or repeat return then true until while print io math string table require pairs ipairs tonumber tostring type _ENV _G'.split(' '));function safeName(n){n=String(n).trim().replace(/[^a-zA-Z0-9_]/g,'_');if(!/^[a-zA-Z_]/.test(n))n='v_'+n;if(reserved.has(n))n+='_';return n||'value'}G.init=w=>{names.clear();const used=new Set(reserved);for(const v of w.getVariableMap().getAllVariables()){const base=safeName(v.name);let n=base,i=2;while(used.has(n))n=base+'_'+i++;used.add(n);names.set(v.getId(),n)}};G.scrub_=(b,c,only)=>c+(!only&&b.getNextBlock()?G.blockToCode(b.getNextBlock()):'');G.finish=c=>c;
+// Detached value blocks stay on the canvas until connected to a statement.
+G.scrubNakedValue = () => '';
+B.Msg.LISTS_CREATE_WITH_INPUT_WITH = 'Таблица';
+B.Msg.LISTS_CREATE_EMPTY_TITLE = 'Пустая таблица';
+const defs=[
 ['lua_print','вывести %1',[{type:'input_value',name:'X'}],null,210],
 ['lua_input','прочитать строку',[], 'String',210],
 ['lua_number','число из %1',[{type:'input_value',name:'X'}],'Number',230],
