@@ -3,7 +3,7 @@ function attach(lang,B,ws){
  const p=lang==='python'?'hs_oop_':'js_oop_';
  const f=(b,n)=>b?.getFieldValue(n)||'', input=(b,n)=>b?.getInputTargetBlock(n), params=b=>f(b,'PARAMS').split(',').map(x=>x.trim()).filter(Boolean);
  function scan(){
- const classes=new Map();
+ const classes=new Map(Array.from(root.HSProjectContext?.(ws,lang)?.classes||[],([n,c])=>[n,{...c,methods:Array.from(c.methods,([name,args])=>({name,args}))}]));
  for(const b of ws.getAllBlocks(false)){if(b.type!==p+'class')continue;const c={name:f(b,'NAME'),base:f(b,'BASE'),args:[],methods:[],props:new Set(),block:b};classes.set(c.name,c);
  for(let m=input(b,'BODY');m;m=m.getNextBlock()){if(m.type===p+'constructor')c.args=params(m);if(m.type===p+'method')c.methods.push({name:f(m,'NAME'),args:params(m)});for(const d of input(m,'BODY')?.getDescendants(false)||[]){if(d.type===p+'self_set'||d.type===p+'set'&&input(d,'OBJ')?.type===p+'self')c.props.add(f(d,'NAME'));}}
  }return classes;

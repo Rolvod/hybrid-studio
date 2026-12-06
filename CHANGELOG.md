@@ -1,3 +1,9 @@
+## 0.10.3 — KNOW YOUR PLACE
+
+- Index visual module declarations and expose explicitly imported classes and functions to semantic and OOP context.
+- Suggest imported constructors, methods and properties without executing modules.
+- CommonJS indexing respects explicit export blocks.
+
 ## 0.10.2.2 — SIMPLIFICATION
 
 - Display visual sidecars as source filenames and hide matching generated source entries in the current language.
