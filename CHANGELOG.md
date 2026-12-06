@@ -1,3 +1,7 @@
+## 0.9.9.6 — CLEAN CODE
+
+- Conservative removal of redundant Python initializers after simple class declarations and safe constructor calls.
+
 ## 0.9.9.5 — HUMANIZATION
 
 - UTF-8 Python subprocess I/O and streaming decoding.
