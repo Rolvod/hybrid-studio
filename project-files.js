@@ -3,4 +3,4 @@ async function resolve(root,rel,missing=false){if(typeof rel!=='string'||!rel||p
 async function read(root,rel){const p=await resolve(root,rel);const s=await fs.stat(p);if(!s.isFile()||s.size>5*1024*1024)throw Error('Файл слишком большой или не является файлом');return fs.readFile(p,'utf8')}
 async function create(root,rel,kind,content=''){const p=await resolve(root,rel,true);if(kind==='directory')await fs.mkdir(p);else await fs.writeFile(p,content,{flag:'wx',encoding:'utf8'})}
 async function save(root,rel,content,expected){if(typeof content!=='string'||content.length>5*1024*1024)throw Error('Слишком большой файл');const p=await resolve(root,rel);if(await read(root,rel)!==expected)throw Error('Файл изменён вне редактора. Откройте его заново.');const tmp=p+'.hs-'+require('node:crypto').randomUUID()+'.tmp';try{await fs.writeFile(tmp,content,{flag:'wx',encoding:'utf8'});await fs.rename(tmp,p)}finally{await fs.unlink(tmp).catch(()=>{})}}
-module.exports={read,create,save};
+module.exports={read,create,save,resolve};

@@ -41,6 +41,7 @@ add('Функции','hs_return','вернуть %1',[V('X')],false,v=>`return $
 add('Словари','hs_dict','пустой словарь',[],true,()=>`{}`,'dict');
 add('Словари','hs_dictget','из словаря %1 получить ключ %2',[V('X'),V('K')],true,v=>`(${v('X','{}')}).get(${v('K')})`,'get ключ');
 add('Словари','hs_dictset','в словарь %1 ключ %2 значение %3',[V('X'),V('K'),V('Y')],false,v=>`(${v('X','{}')})[${v('K')}] = ${v('Y')}`,'dict добавить');
+add('Библиотеки','hs_project_import','из модуля %1 подключить %2',[F('MODULE','player'),F('NAME','Player')],false,(v,f)=>{const m=f('MODULE'),n=f('NAME');if(!/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/.test(m)||!/^[A-Za-z_][A-Za-z0-9_]*$/.test(n))throw Error('Некорректный импорт');return 'from '+m+' import '+n},'локальный модуль файл импорт from import');
 add('Библиотеки','hs_import','импортировать модуль %1',[F('NAME','math')],false,(v,f)=>`import ${f('NAME')}`,'import');
 add('Библиотеки','hs_mathlib','%1 числа %2',[D('OP',[['корень','sqrt'],['синус','sin'],['косинус','cos'],['вниз','floor'],['вверх','ceil']]),V('X')],true,(v,f)=>{G.definitions_['import_math']='import math';return `math.${f('OP')}(${v('X','0')})`},'math sqrt sin');
 add('Библиотеки','hs_random','случайное целое от %1 до %2',[V('A'),V('B')],true,v=>{G.definitions_['import_random']='import random';return `random.randint(${v('A','0')}, ${v('B','10')})`},'random randint');

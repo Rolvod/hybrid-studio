@@ -23,6 +23,8 @@ add('Объекты','object','пустой объект',[],true,()=>`{}`,'сл
 add('Объекты','get','из объекта %1 получить ключ %2',[V('A'),V('K')],true,v=>`(${v('A','{}')})[${v('K','"key"')}]`,'словарь значение свойство','obj[key]');
 add('Объекты','put','в объект %1 ключ %2 значение %3',[V('A'),V('K'),V('X')],false,v=>`(${v('A','{}')})[${v('K','"key"')}] = ${v('X')};`,'добавить словарь свойство','obj[key] = x');
 add('Объекты','keys','ключи объекта %1',[V('A')],true,v=>`Object.keys(${v('A','{}')})`,'словарь список ключей','Object.keys(obj)');
+add('Библиотеки','project_import','из файла %1 подключить %2',[F('MODULE','./player.js'),F('NAME','Player')],false,(v,f)=>{const n=f('NAME');if(!/^[A-Za-z_$][\w$]*$/.test(n))throw Error('Некорректное имя');return 'const { '+n+' } = require('+JSON.stringify(f('MODULE'))+');'},'локальный импорт модуль файл','const { Player } = require("./player.js")');
+add('Библиотеки','project_export','экспортировать имя %1',[F('NAME','Player')],false,(v,f)=>{const n=f('NAME');if(!/^[A-Za-z_$][\w$]*$/.test(n))throw Error('Некорректное имя');return 'module.exports.'+n+' = '+n+';'},'экспорт модуль export','module.exports.Player = Player');
 add('Библиотеки','require','подключить модуль %1',[V('X')],true,v=>`require(${v('X','"node:path"')})`,'import require библиотека node npm','require(name)');
 add('Дополнительно','raw','JavaScript команда %1',[F('CODE','// code')],false,(v,f)=>f('CODE'),'ручной код javascript','JavaScript');
 add('Дополнительно','expr','JavaScript выражение %1',[F('CODE','null')],true,(v,f)=>f('CODE'),'ручной код выражение','JavaScript');

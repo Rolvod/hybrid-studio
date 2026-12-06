@@ -1,3 +1,8 @@
+## 0.10.2 — LET'S CONNECT
+
+- Local module import blocks and CommonJS export block.
+- Project module picker, build visual files into sibling source files with overwrite confirmation, run active generated file.
+
 ## 0.10.1.1 — WELCOME BACK
 
 - Remember last project root in Electron user data.
