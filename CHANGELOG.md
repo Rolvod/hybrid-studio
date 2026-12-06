@@ -1,3 +1,9 @@
+## 0.10.2.2 — SIMPLIFICATION
+
+- Display visual sidecars as source filenames and hide matching generated source entries in the current language.
+- Accept source-style names when creating visual files; preserve legacy sidecars on disk.
+- Suggest imported class/function names from visual metadata; remember generated source content to avoid repeated overwrite prompts.
+
 ## 0.10.2.1 — NO GHOSTS
 
 - Empty project editor instead of permanent draft tab; disable run without visual document.
