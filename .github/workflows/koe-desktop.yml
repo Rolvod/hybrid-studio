@@ -1,0 +1,37 @@
+name: KOE BOT DESKTOP
+on:
+  push:
+    paths:
+      - 'koe-desktop.cjs'
+      - '.github/workflows/koe-desktop.yml'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [quick, full, overdrive]
+        default: quick
+      seed:
+        type: string
+        default: '42'
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    env:
+      KOE_MODE: ${{ inputs.mode || 'quick' }}
+      KOE_SEED: ${{ inputs.seed || '42' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install
+      - run: xvfb-run -a ./node_modules/electron/dist/electron --no-sandbox koe-desktop.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: koe-desktop-report
+          path: koe-desktop-report/
