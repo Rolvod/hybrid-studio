@@ -1,3 +1,8 @@
+## 0.11.2 — CONTEXT[KOE] TRINITY
+
+- Lua context picker suggests visible variables, enclosing function arguments, loop bindings, named function calls and table operations. Filter socket shapes and checks, group insertions for undo, roll back failed insertions. Add Russian/English search aliases.
+- Initial lexical/type heuristics; not full Lua semantic analysis.
+
 ## 0.11.1.1 — VISUAL UNITY
 
 - Match Lua Blockly renderer (Geras), Classic theme component settings and workspace movement to the JavaScript editor. Add missing category colours. Preserve Lua's one-based indexing and existing block definitions.
