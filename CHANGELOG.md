@@ -1,3 +1,8 @@
+## 0.10.5 — NEW FACE
+
+- Group file and edit actions in compact menus; retain original action IDs.
+- Collapsible terminal, compact tabs, categorized HBP manager with four pages.
+
 ## 0.10.4 — FEELS LIKE HOME
 
 - Filter project files by name or relative path.
