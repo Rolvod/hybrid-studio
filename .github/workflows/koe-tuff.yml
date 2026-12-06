@@ -1,0 +1,58 @@
+name: FULL MEGA SUPER PUPER TUFF TEST
+on:
+  push:
+    paths:
+      - 'koe-desktop.cjs'
+      - 'main.js'
+      - 'semantic.js'
+      - 'context-rules.js'
+      - '.github/workflows/koe-tuff.yml'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [quick, full, overdrive]
+        default: quick
+      seed:
+        type: string
+        default: '42'
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    env:
+      KOE_MODE: overdrive
+      KOE_SEED: ${{ inputs.seed || '42' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Electron using verified Linux installer
+        run: |
+          sed -e 's/grep -F " \$archive" SHASUMS256.txt/awk -v f="\$archive" '\''{n=\$2; sub(\/^[*]\/,"",n); if(n==f) print \$1 "  " f}'\'' SHASUMS256.txt/' -e 's/"\$tmp\/dist\/electron" --version/"\$tmp\/dist\/electron" --no-sandbox --version/' install-linux.sh > .koe-install.sh
+          bash .koe-install.sh
+      - name: Verify Electron executable
+        run: |
+          test -x node_modules/electron/dist/electron
+          node_modules/electron/dist/electron --no-sandbox --version
+      - run: npm test
+      - run: node test-project-symbols.cjs
+      - run: xvfb-run -a ./node_modules/electron/dist/electron --no-sandbox koe-desktop.cjs
+      - name: Project semantic overdrive
+        if: always()
+        run: node koe-project.cjs
+      - name: Project Electron integration
+        if: always()
+        run: xvfb-run -a ./node_modules/electron/dist/electron --no-sandbox koe-project-deep.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: koe-desktop-report
+          path: |
+            koe-desktop-report/
+            koe-project-report.json
+            koe-project-deep-report/
