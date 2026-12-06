@@ -1,3 +1,8 @@
+## 0.10.2.1 — NO GHOSTS
+
+- Empty project editor instead of permanent draft tab; disable run without visual document.
+- Explicit Python and CommonJS direct-entry guard blocks.
+
 ## 0.10.2 — LET'S CONNECT
 
 - Local module import blocks and CommonJS export block.
