@@ -1,3 +1,9 @@
+## 0.10 — WHERE AM I?
+
+- Open a project folder, browse a bounded directory tree, refresh or close it.
+- Run Python and JavaScript with the selected folder as cwd.
+- Folder selection survives language navigation in the same window; no file editing yet.
+
 ## 0.9.9.6 — CLEAN CODE
 
 - Conservative removal of redundant Python initializers after simple class declarations and safe constructor calls.
