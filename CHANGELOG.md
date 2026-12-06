@@ -1,3 +1,7 @@
+## 0.11.1.1 — VISUAL UNITY
+
+- Match Lua Blockly renderer (Geras), Classic theme component settings and workspace movement to the JavaScript editor. Add missing category colours. Preserve Lua's one-based indexing and existing block definitions.
+
 ## 0.11.1 — FROM LUA WITH LÖVE
 
 - Readable Lua variable names, local declarations, functions, table operations, iteration, standard library blocks and require.
