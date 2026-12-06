@@ -1,3 +1,8 @@
+## 0.10.5.1 — MORE SPACE
+
+- Resizable explorer, source panel and terminal with persistent layout, keyboard resizing and double-click reset.
+- Compact context toolbar and automatic Blockly canvas resize.
+
 ## 0.10.5 — NEW FACE
 
 - Group file and edit actions in compact menus; retain original action IDs.
