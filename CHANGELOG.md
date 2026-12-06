@@ -1,3 +1,7 @@
+## 0.11.0.1 — LUA AWAKENING
+
+- Reuse the desktop JavaScript shell, dark Blockly theme, SVG controls, persistent splitters, basic block search and project file handling for Lua. Lua semantic imports and HBP remain pending.
+
 ## 0.11 — LUA AMATEURA (experimental)
 
 - Standalone Lua editor, basic blocks, generator, save/export and external Lua runtime. Project integration, HBP and semantic context pending.
