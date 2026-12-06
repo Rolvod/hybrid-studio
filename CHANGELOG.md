@@ -1,3 +1,7 @@
+## 0.10.3.1 — DEEP FIX
+
+- Synchronize editor visibility and disabled controls after drawing a restored project, including empty sessions.
+
 ## 0.10.3 — KNOW YOUR PLACE
 
 - Index visual module declarations and expose explicitly imported classes and functions to semantic and OOP context.
