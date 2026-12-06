@@ -1,3 +1,7 @@
+## 0.11.2.1 — CONTEXT[KOE] EQUALITY
+
+- Socket plus markers, targeted picker, compatible automatic search insertion and native Blockly variable-length table constructor. Legacy three-slot tables remain loadable.
+
 ## 0.11.2 — CONTEXT[KOE] TRINITY
 
 - Lua context picker suggests visible variables, enclosing function arguments, loop bindings, named function calls and table operations. Filter socket shapes and checks, group insertions for undo, roll back failed insertions. Add Russian/English search aliases.
