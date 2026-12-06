@@ -1,3 +1,7 @@
+## 0.11.2.2 — CONTEXT[KOE] POLISH
+
+- Reuse shared Blockly previews for Lua context choices; dark socket selector, readable socket labels, keyboard navigation and contextual row metadata.
+
 ## 0.11.2.1 — CONTEXT[KOE] EQUALITY
 
 - Socket plus markers, targeted picker, compatible automatic search insertion and native Blockly variable-length table constructor. Legacy three-slot tables remain loadable.
