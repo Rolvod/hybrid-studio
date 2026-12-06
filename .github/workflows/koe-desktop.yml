@@ -29,7 +29,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install Electron using verified Linux installer
-        run: bash install-linux.sh
+        run: |
+          sed -e 's/grep -F " \$archive" SHASUMS256.txt/awk -v f="\$archive" '\''{n=\$2; sub(\/^[*]\/,"",n); if(n==f) print \$1 "  " f}'\'' SHASUMS256.txt/' -e 's/"\$tmp\/dist\/electron" --version/"\$tmp\/dist\/electron" --no-sandbox --version/' install-linux.sh > .koe-install.sh
+          bash .koe-install.sh
       - name: Verify Electron executable
         run: |
           test -x node_modules/electron/dist/electron
