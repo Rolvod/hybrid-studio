@@ -28,7 +28,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: npm install
+      - name: Install Electron using verified Linux installer
+        run: bash install-linux.sh
+      - name: Verify Electron executable
+        run: |
+          test -x node_modules/electron/dist/electron
+          node_modules/electron/dist/electron --no-sandbox --version
       - run: xvfb-run -a ./node_modules/electron/dist/electron --no-sandbox koe-desktop.cjs
       - uses: actions/upload-artifact@v4
         if: always()
