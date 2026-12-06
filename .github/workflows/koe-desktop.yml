@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     env:
-      KOE_MODE: ${{ inputs.mode || 'quick' }}
+      KOE_MODE: ${{ inputs.mode || (github.event.head_commit.message == 'KOE BOT DESKTOP — OVERDRIVE' && 'overdrive') || 'quick' }}
       KOE_SEED: ${{ inputs.seed || '42' }}
     steps:
       - uses: actions/checkout@v4
