@@ -1,3 +1,10 @@
+## 0.10.4 — FEELS LIKE HOME
+
+- Filter project files by name or relative path.
+- Refresh open text previews and save active visual files before refreshing.
+- Ignore superseded asynchronous symbol index results.
+- Add file-filter Electron regression checks on both languages and operating systems.
+
 ## 0.10.3.1 — DEEP FIX
 
 - Synchronize editor visibility and disabled controls after drawing a restored project, including empty sessions.
