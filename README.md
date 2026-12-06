@@ -1,5 +1,10 @@
 # Hybrid Studio
 
+## Desktop beta
+
+Download the Windows setup executable or Linux AppImage from [GitHub Releases](https://github.com/Rolvod/hybrid-studio/releases).
+
+
 **Think. Create. Don't memorize.**
 
 An experimental desktop visual programming IDE for Python and JavaScript. Build algorithms with blocks, context-aware suggestions and intent search while inspecting and exporting real source code. The programmer remains in control of the logic.

@@ -1,18 +1,24 @@
 {
   "name": "hybrid-studio",
-  "version": "0.9.9",
+  "version": "0.11.3-beta.1",
   "main": "main.js",
   "scripts": {
     "start": "node launch.js",
-    "test": "node test-context-rules.cjs && node test-context-bindings.cjs && node test-hbp.cjs && node test-oop.cjs && node test-semantic.cjs && node test-python-polish.cjs"
+    "test": "node test-context-rules.cjs && node test-context-bindings.cjs && node test-hbp.cjs && node test-oop.cjs && node test-semantic.cjs && node test-python-polish.cjs",
+    "dist": "electron-builder --config packaging/builder.cjs --publish never"
   },
   "dependencies": {
     "blockly": "12.5.1"
   },
   "devDependencies": {
-    "electron": "45.6.1"
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.56.1"
   },
   "engines": {
     "node": ">=22.12.0"
-  }
+  },
+  "description": "Hybrid Studio visual programming environment",
+  "author": "Hybrid Studio",
+  "license": "MIT"
 }

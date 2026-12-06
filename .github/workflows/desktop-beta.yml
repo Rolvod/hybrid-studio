@@ -1,0 +1,81 @@
+name: Desktop installers
+on:
+  workflow_dispatch:
+  push:
+    branches: [lua-amateura]
+    paths: ['packaging/**', '.github/workflows/desktop-beta.yml', 'package.json', 'package-lock.json']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm test
+      - name: Compile bundled Lua
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then export PATH="/c/mingw64/bin:/c/msys64/mingw64/bin:$PATH"; fi
+          bash packaging/build-lua.sh
+      - name: Build Windows installer
+        if: runner.os == 'Windows'
+        run: npm run dist -- --win nsis --x64
+      - name: Install, check migration from sources, then reinstall
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          node packaging/smoke.cjs seed
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $setup = (Get-ChildItem dist/Hybrid-Studio-Setup-*.exe).FullName
+          $destination = Join-Path $env:LOCALAPPDATA 'Programs\Hybrid Studio Beta Test'
+          foreach ($iteration in 1..2) {
+            $process = Start-Process -FilePath $setup -ArgumentList "/S /D=$destination" -Wait -PassThru
+            if ($process.ExitCode) { exit $process.ExitCode }
+            node packaging/smoke.cjs installed (Join-Path $destination 'Hybrid Studio.exe')
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Build and check Linux AppImage
+        if: runner.os == 'Linux'
+        run: |
+          npm run dist -- --linux AppImage --x64
+          xvfb-run -a node packaging/smoke.cjs seed
+          dist/*.AppImage --appimage-extract >/dev/null
+          xvfb-run -a node packaging/smoke.cjs installed "$PWD/squashfs-root/hybrid-studio"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hybrid-Studio-${{ runner.os }}-x64
+          path: |
+            dist/Hybrid-Studio-*.exe
+            dist/Hybrid-Studio-*.AppImage
+          if-no-files-found: error
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+      - name: Publish a versioned beta after both platform checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          [[ "$version" == *-beta.* ]]
+          gh release create "v$version" installers/* --prerelease --target "$GITHUB_SHA" --title "Hybrid Studio $version" --notes-file packaging/beta-notes.md
