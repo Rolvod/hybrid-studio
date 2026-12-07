@@ -56,6 +56,17 @@ scenarios.push({language:'Lua',file:'lua.html',goal:'После объявлен
   blocks:[{type:'lua_local',id:'target',fields:{VAR:{id:'q-orders'}},inputs:{X:{block:{type:'lists_create_with'}}}}],
   socket:'NEXT',label:'Добавить в orders',query:'orders',expectedType:'lua_append',receiver:'q-orders'});
 
+for(const [language,file,p] of [['Python','index.html','hs_oop_'],['JavaScript','javascript.html','js_oop_']]){
+  const blocks=[{type:p+'class',fields:{NAME:'Player'},inputs:{BODY:{block:{
+    type:p+'constructor',id:'target',fields:{PARAMS:'name'}
+  }}}}];
+  scenarios.push({language,file,blocks,goal:'Сохранить параметр конструктора',socket:'BODY',
+    label:'Сохранить name в свойстве name',query:'name',expectedType:p+'self_set',
+    field:['NAME','name'],param:p+'param',firstWithoutSearch:true});
+  scenarios.push({language,file,blocks,goal:'Добавить метод после конструктора',socket:'NEXT',
+    label:'Создать метод',query:'метод',expectedType:p+'method',firstWithoutSearch:true});
+}
+
 async function measure(page, s, query) {
   await page.evaluate(({blocks,socket,variables})=>{
     load({workspace:{variables,blocks:{languageVersion:0,blocks}}});
@@ -104,12 +115,12 @@ async function measure(page, s, query) {
   },s.label);
   if(metric.rank!==null){
     await panel.locator('.workflowChoice strong').nth(metric.rank-1).click();
-    const actual=await page.evaluate(({socket,field})=>{
+    const actual=await page.evaluate(({socket,field,receiver,param})=>{
       const target=ws.getBlockById('target');
       const child=socket==='NEXT'?target.getNextBlock():target.getInputTargetBlock(socket);
-      return [child?.type,field?child?.getFieldValue(field[0]):null,socket==='NEXT'?child?.getInputTargetBlock('T')?.getFieldValue('VAR'):null];
+      return [child?.type,field?child?.getFieldValue(field[0]):null,receiver?child?.getInputTargetBlock('T')?.getFieldValue('VAR'):null,param?child?.getInputTargetBlock('VALUE')?.type:null,param?child?.getInputTargetBlock('VALUE')?.getFieldValue('NAME'):null];
     },s);
-    assert.deepEqual(actual,[s.expectedType,s.field?.[1]??null,s.receiver??null]);
+    assert.deepEqual(actual,[s.expectedType,s.field?.[1]??null,s.receiver??null,s.param??null,s.param?'name':null]);
   } else await page.keyboard.press('Escape');
   return metric;
 }
@@ -137,7 +148,7 @@ async function main(){
             Object.assign(row,await measure(page,s,query));
             if(!query && s.topFive)assert(row.rank!==null && row.rank<=5,'Цель должна быть в первой пятёрке');
             if(s.firstWithoutSearch && !query){
-              assert.equal(row.rank,1,'Число должно быть первым для числа повторений');
+              assert.equal(row.rank,1,'Целевой блок должен быть первым');
               assert.equal(row.initiallyVisible,true);
               assert.equal(row.scrolls,0);
             }

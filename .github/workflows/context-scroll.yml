@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - 'qa/context-scroll.cjs'
+      - 'qa/context-inventory.cjs'
+      - 'block-roles.js'
       - '.github/workflows/context-scroll.yml'
       - 'workflow.js'
       - 'js-context.js'
@@ -28,6 +30,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - run: node qa/context-inventory.cjs
       - run: xvfb-run -a node qa/context-scroll.cjs
       - uses: actions/upload-artifact@v4
         if: always()

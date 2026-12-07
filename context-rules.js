@@ -14,7 +14,44 @@ if(!target)return rows;
 const p=ctx.lang==='python'?'hs_':'js_',oop=p+'oop_',sc=p+'scope_',body=classBody(ctx.owner,target),value=target.type===B.ConnectionType.INPUT_VALUE;
 const node=(type,fields={},inputs={})=>({type,fields,inputs});
 const add=(label,type,fields={},inputs={})=>rows.push({label,example:label,n:node(type,fields,inputs),keywords:label,type});
-if((target.getCheck()||[]).includes('HS_DECORATOR')){ctx.hint='Добавить декоратор';return [{label:'Добавить декоратор',example:'@decorator',n:node('hs_scope_decorator'),type:'hs_scope_decorator',keywords:'декоратор decorator'}]}if(body){ctx.hint='Добавить в класс';return ['constructor','method'].map(k=>({label:labels[oop+k],example:k==='constructor'?'__init__ / constructor':'method(...)',n:node(oop+k),keywords:'класс метод конструктор функция',type:oop+k})).filter(r=>compatible(B,target,shape(B,r.n.type)))}
+if((target.getCheck()||[]).includes('HS_DECORATOR')){ctx.hint='Добавить декоратор';return [{label:'Добавить декоратор',example:'@decorator',n:node('hs_scope_decorator'),type:'hs_scope_decorator',keywords:'декоратор decorator'}]}if(body || target.getCheck()?.includes('HS_CLASS_MEMBER')){
+  ctx.hint='Добавить в класс';
+  const cls=body?ctx.owner:ctx.owner.getSurroundParent();
+  let hasConstructor=ctx.owner.type===oop+'constructor';
+  for(let m=cls?.getInputTargetBlock('BODY');m;m=m.getNextBlock())if(m.type===oop+'constructor')hasConstructor=true;
+  return (hasConstructor?['method']:['constructor','method']).map(k=>({label:labels[oop+k],example:k==='constructor'?'__init__ / constructor':'method(...)',n:node(oop+k),keywords:labels[oop+k],type:oop+k}));
+}
+const constructor=ctx.sc?.type===oop+'constructor'?ctx.sc:null;
+if(constructor && !value && (ctx.owner===constructor || ctx.owner.getSurroundParent()===constructor)){
+  const assigned=new Set();
+  let calledSuper=false;
+  // Only statements before this insertion point have initialized the object.
+  for(let b=ctx.owner;b && b!==constructor;b=b.getPreviousBlock()){
+    if(b.type===oop+'self_set')assigned.add(b.getFieldValue('NAME'));
+    if(b.type.startsWith(oop+'super'))calledSuper=true;
+  }
+  const params=String(constructor.getFieldValue('PARAMS')||'').split(',').map(s=>s.trim().replace(/^\*+/, '')).filter(s=>/^[A-Za-z_]\w*$/.test(s));
+  const base=constructor.getSurroundParent()?.getFieldValue('BASE')?.trim();
+  const special=(label,example,n)=>rows.unshift({label,example,n,type:n.type,keywords:label+' '+example,constructorAction:true});
+  ctx.constructorBody=true;
+  ctx.hint='Инициализация объекта';
+  if(!base || calledSuper || ctx.lang==='python'){
+    special('Задать свойство объекта',ctx.lang==='python'?'self.property = …':'this.property = …',node(oop+'self_set'));
+    for(const name of [...new Set(params)].reverse()){
+      if(assigned.has(name))continue;
+      const example=(ctx.lang==='python'?'self.':'this.')+name+' = '+name;
+      special('Сохранить '+name+' в свойстве '+name,example,node(oop+'self_set',{NAME:name},{VALUE:node(oop+'param',{NAME:name})}));
+    }
+  }
+  if(base && !calledSuper){
+    const args=ctx.classes.get(base)?.args||[];
+    if(args.length<=4){
+      const inputs={};
+      args.forEach((name,i)=>{if(params.includes(name))inputs['A'+i]=node(oop+'param',{NAME:name})});
+      special('Вызвать конструктор '+base,'super'+(ctx.lang==='python'?'().__init__':'')+'('+args.join(', ')+')',node(oop+'super'+args.length,{},inputs));
+    }
+  }
+}
 const seen=new Set(rows.map(r=>r.n?.type));
 for(const d of catalog)if(!seen.has(d.type)){add(d.label.replace(/%\d+/g,'□'),d.type);seen.add(d.type)}
 const names=bindings(ctx.owner);if(value){for(const [name,kind] of names)add(kind+' '+name,sc+'get',{NAME:name});}

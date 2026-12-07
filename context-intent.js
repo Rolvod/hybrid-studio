@@ -13,9 +13,47 @@ const HSContextIntent = (() => {
     if(block.type==='variables_get')return env?.get(block.getFieldValue('VAR'));
     return simpleTypes.get(block.type) || block.outputConnection?.getCheck()?.[0]?.toLowerCase();
   }
+  // Ordered families across the three toolboxes. Preserve existing semantic order within a family.
+  const choices={
+    method: /_scope_return$|_oop_self_set$/,
+    functionBody: /_scope_return$|^lua_return$|_scope_set$|^lua_local$/,
+    loop: /_scope_set$|^hs_change$|^lua_append$|^controls_if$|^lua_if$/,
+    branch: /_scope_return$|^lua_return$|^variables_set$|^lua_local$/,
+    handler: /^(hs_print|hs_raise)$/, protected: /^(hs_read|hs_write|variables_set)$/,
+    entry: /_call\d+_stmt$|^variables_set$/, afterImport: /_call\d+_stmt$|^hbp_|^variables_set$/,
+    afterClass: /^variables_set$|_oop_class$/, afterFunction: /_call\d+_stmt$|^lua_call_stmt$/,
+    afterCollection: /^(hs_sort|js_sort|lua_sort|hs_listop|js_push|lua_append|hs_scope_each|js_scope_each|lua_each)$/,
+    afterField: /_oop_self_set$|_scope_return$/, afterAssignment: /_call\d+_stmt$|^(hs_change|lua_call_stmt)$/,
+    afterOutput: /^(hs_print|js_print|lua_print|variables_set)$/,
+    afterCall: /^(variables_set|lua_local)$|_scope_return$/,
+    afterLoop: /^(hs_print|js_print|lua_print|variables_set)$/,
+    afterBranch: /_scope_return$|^(variables_set|lua_return)$/,
+    continuation: /^(variables_set|lua_local)$|_call\d+_stmt$/,
+    object: /^(hs_dict|hs_dictpair|js_object|lua_empty)$/, set: /^hs_collection$/,
+    collection: /^(lists_create_with|lua_table|hs_dict|text)$/, call: /_call\d+$|^lua_call\d+$/,
+    receiver: /^(variables_get)$|_oop_self$/, argument: /_scope_get$|_oop_param$|^lua_arg$|^variables_get$/,
+    fieldValue: /_oop_param$|_scope_get$|^variables_get$/,
+    result: /_scope_get$|_oop_param$|_oop_self_get$|^lua_arg$|^variables_get$/,
+    item: /^(variables_get|text|math_number)$/, value: /^(variables_get|math_number|text)$/,
+    key: /^(text|math_number|variables_get)$/, path: /^text$/
+  };
   function rank(rows, owner, target, semantic){
     if(!owner || !target)return rows;
     const input=owner.inputList.find(item=>item.connection===target);
+    const role=HSBlockRoles.role(owner.type,input?.name || 'NEXT',owner);
+    if(semantic?.constructorBody){
+      return rows.filter(r=>r.constructorAction).sort((a,b)=>{
+        const priority=r=>r.n.type.includes('_super')?2:r.n.inputs?.VALUE?1:0;
+        return priority(b)-priority(a);
+      });
+    }
+    if(role==='terminal')return [];
+    const family=choices[role];
+    if(family){
+      const preferred=[],rest=[];
+      for(const row of rows)(family.test((row.n||row).type)?preferred:rest).push(row);
+      rows=preferred.concat(rest);
+    }
     if(target===owner.nextConnection && ['variables_set','lua_local'].includes(owner.type)){
       const id=owner.getFieldValue('VAR');
       // Prefer actions with the assigned variable already connected to an argument.
@@ -31,7 +69,7 @@ const HSContextIntent = (() => {
     const slot=input.name, type=owner.type;
     const comparison=type==='logic_compare' && ['A','B'].includes(slot);
     const print=['lua_print','hs_print','js_print'].includes(type);
-    let want=semantic?.want;
+    let want=['boolean','number','string','array'].includes(role)?role:semantic?.want;
     if(comparison)want=blockType(owner.getInputTargetBlock(slot==='A'?'B':'A'),semantic?.env);
     else if(type==='lua_repeat'&&slot==='N' || ['math_arithmetic','lua_random','lua_math'].includes(type))want='number';
     else if(type.startsWith('lua_')&&slot==='T')want='array';
