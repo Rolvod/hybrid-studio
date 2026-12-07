@@ -108,9 +108,14 @@ function luaRows(owner,target){
 function choices(q,host,target,owner){
  if(host.classList.contains('workflowList'))HSContextPreview.clearRows();host.replaceChildren();
  const contextual=luaRows(owner,target),pool=[...contextual,...catalog];
+ const query=q.trim();
+ if(!query && owner?.type==='lua_repeat' && target===owner.getInput('N').connection){
+   const index=pool.findIndex(row=>row.type==='math_number');
+   if(index>0) pool.unshift(pool.splice(index,1)[0]);
+ }
  const probe=new B.Workspace(),checker=ws.connectionChecker;
  try{
- for(const d of (q.trim()?HSSearch.rank(q,pool):pool)){
+ for(const d of (query?HSSearch.rank(q,pool):pool)){
   const sample=probe.newBlock(d.type);
   const actual=target||freeSockets(owner).find(t=>{const c=t.type===B.ConnectionType.INPUT_VALUE?sample.outputConnection:sample.previousConnection;return c&&ws.connectionChecker.doTypeChecks(t,c)});const c=actual?.type===B.ConnectionType.INPUT_VALUE?sample.outputConnection:sample.previousConnection;
   let ok=!target||!!c;

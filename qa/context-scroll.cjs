@@ -26,7 +26,7 @@ for (const [language, prefix, file] of [
 }
 scenarios.push(
   {language:'Lua',file:'lua.html',goal:'Задать число повторений',blocks:[{type:'lua_repeat',id:'target'}],
-    socket:'N',label:'число',query:'число',expectedType:'math_number'},
+    firstWithoutSearch:true,socket:'N',label:'число',query:'число',expectedType:'math_number'},
   {language:'Lua',file:'lua.html',goal:'Создать таблицу для вывода',blocks:[{type:'lua_print',id:'target'}],
     socket:'X',label:'таблица с произвольным количеством элементов',query:'таблица',expectedType:'lists_create_with'}
 );
@@ -99,7 +99,14 @@ async function main(){
         }
         for(const query of ['',s.query]){
           const row={language:s.language,goal:s.goal,viewport:width+'x'+height,query};
-          try{Object.assign(row,await measure(page,s,query))}
+          try{
+            Object.assign(row,await measure(page,s,query));
+            if(s.firstWithoutSearch && !query){
+              assert.equal(row.rank,1,'Число должно быть первым для числа повторений');
+              assert.equal(row.initiallyVisible,true);
+              assert.equal(row.scrolls,0);
+            }
+          }
           catch(e){row.error=e.message;await page.screenshot({path:path.join(out,'error-'+rows.length+'.png')}).catch(()=>{});await page.keyboard.press('Escape')}
           rows.push(row); console.log('KOE_METRIC '+JSON.stringify(row));
         }
