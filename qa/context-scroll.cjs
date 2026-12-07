@@ -102,6 +102,13 @@ async function measure(page, s, query) {
     assert.equal(await input.inputValue(),'');
     assert(await input.evaluate(el=>document.activeElement===el));
   }
+  if(!query && s.expectedType==='math_number' && s.firstWithoutSearch){
+    await panel.locator('.hsHelpButton').first().click();
+    const guide=page.locator('.hsBlockHelp');
+    assert((await guide.innerText()).includes('Что возвращает'));
+    await guide.getByRole('button',{name:'Закрыть'}).click();
+    assert(await panel.isVisible());
+  }
   const metric=await panel.locator('.workflowList').evaluate(async(list,label)=>{
     // Read geometry after preview layout. Advance by 75% of the visible list each time.
     const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
