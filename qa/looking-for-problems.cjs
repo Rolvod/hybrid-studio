@@ -181,10 +181,19 @@ async function main(){
       for(let i=0;i<12;i++){
         const outcome=await page.evaluate(async i=>{
           const file='race-'+i+'.txt';await studio.projectCreate(file,'file','original');
-          const writes=await Promise.allSettled(['left','right'].map(s=>studio.projectSave(file,s,'original')));
-          return {accepted:writes.filter(w=>w.status==='fulfilled').length,content:await studio.projectRead(file)};
+          const values=['left','right'];
+          const writes=await Promise.allSettled(values.map(s=>studio.projectSave(file,s,'original')));
+          const winner=writes.findIndex(w=>w.status==='fulfilled');
+          const rejected=writes.filter(w=>w.status==='rejected');
+          const current=await studio.projectRead(file);
+          if(winner<0 || rejected.length!==1 || current!==values[winner] ||
+              !String(rejected[0].reason).includes('Файл изменён')) {
+            return {winner,current,errors:rejected.map(w=>String(w.reason))};
+          }
+          await studio.projectSave(file,'after reread',current);
+          return await studio.projectRead(file)==='after reread' ? null : {retryFailed:true};
         },i);
-        if(outcome.accepted!==1||!['left','right'].includes(outcome.content))failures.push(outcome);
+        if(outcome)failures.push(outcome);
       }
       assert.equal(failures.length,0,JSON.stringify({trials:12,failures}));
     });
