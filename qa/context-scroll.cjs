@@ -51,11 +51,16 @@ scenarios.push({language:'Lua',file:'lua.html',goal:'Добавить запис
       next:{block:{type:'lua_append',id:'target'}}}}}],
   socket:'T',label:'Получить orders',query:'orders',expectedType:'variables_get',field:['VAR','q-orders']});
 
+scenarios.push({language:'Lua',file:'lua.html',goal:'После объявления добавить элемент в orders',topFive:true,
+  variables:[{name:'orders',id:'q-orders'}],
+  blocks:[{type:'lua_local',id:'target',fields:{VAR:{id:'q-orders'}},inputs:{X:{block:{type:'lists_create_with'}}}}],
+  socket:'NEXT',label:'Добавить в orders',query:'orders',expectedType:'lua_append',receiver:'q-orders'});
+
 async function measure(page, s, query) {
   await page.evaluate(({blocks,socket,variables})=>{
     load({workspace:{variables,blocks:{languageVersion:0,blocks}}});
     const owner=ws.getBlockById('target');
-    window.koeOpen(owner.getInput(socket).connection,owner);
+    window.koeOpen(socket==='NEXT'?owner.nextConnection:owner.getInput(socket).connection,owner);
   },s);
   const panel=page.locator('.workflowPanel');
   if(query) await panel.locator('input').fill(query);
@@ -100,10 +105,11 @@ async function measure(page, s, query) {
   if(metric.rank!==null){
     await panel.locator('.workflowChoice strong').nth(metric.rank-1).click();
     const actual=await page.evaluate(({socket,field})=>{
-      const child=ws.getBlockById('target').getInputTargetBlock(socket);
-      return [child?.type,field?child?.getFieldValue(field[0]):null];
+      const target=ws.getBlockById('target');
+      const child=socket==='NEXT'?target.getNextBlock():target.getInputTargetBlock(socket);
+      return [child?.type,field?child?.getFieldValue(field[0]):null,socket==='NEXT'?child?.getInputTargetBlock('T')?.getFieldValue('VAR'):null];
     },s);
-    assert.deepEqual(actual,[s.expectedType,s.field?.[1]??null]);
+    assert.deepEqual(actual,[s.expectedType,s.field?.[1]??null,s.receiver??null]);
   } else await page.keyboard.press('Escape');
   return metric;
 }

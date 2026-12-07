@@ -9,6 +9,7 @@ on:
       - 'js-context.js'
       - 'lua.js'
       - 'context-rules.js'
+      - 'context-intent.js'
       - 'semantic.js'
       - 'search.js'
       - 'context-preview.js'
