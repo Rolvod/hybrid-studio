@@ -1,13 +1,28 @@
 """Static discovery without importing target packages."""
+import importlib.util
 import ast, json, pathlib, sys, sysconfig, site, re, importlib.metadata as md
 def typ(node):
     if node is None: return 'any'
     s=ast.unparse(node).strip("'\"")
     return {'int':'integer','float':'number','str':'string','bool':'boolean','None':'void','list':'array','tuple':'array'}.get(s,'array' if s.startswith(('list[','tuple[','List[','Tuple[')) else 'any')
 def roots():
-    paths=[sysconfig.get_path(k) for k in ('stdlib','purelib','platlib')]
-    paths+=site.getsitepackages()+[site.getusersitepackages()]
-    paths+=['/usr/lib/python3/dist-packages','/usr/local/lib/python3/dist-packages']
+    # -S keeps startup hooks disabled but on Python <=3.13 also hides the venv prefix.
+    bindir = pathlib.Path(sys.executable).absolute().parent
+    for prefix in (bindir.parent, bindir):
+        cfg = prefix / 'pyvenv.cfg'
+        if cfg.is_file():
+            settings = dict(line.split('=', 1) for line in cfg.read_text(encoding='utf-8').splitlines() if '=' in line)
+            shared = any(k.strip().lower() == 'include-system-site-packages' and v.strip().lower() == 'true'
+                         for k, v in settings.items())
+            env_paths = site.getsitepackages([str(prefix)])
+            break
+    else:
+        env_paths, shared = [], True
+    paths = [sysconfig.get_path('stdlib'), *env_paths]
+    if shared:
+        paths += [sysconfig.get_path('purelib'), sysconfig.get_path('platlib')]
+        paths += site.getsitepackages()+[site.getusersitepackages()]
+        paths += ['/usr/lib/python3/dist-packages','/usr/local/lib/python3/dist-packages']
     return list(dict.fromkeys(pathlib.Path(p) for p in paths if p and pathlib.Path(p).is_dir()))
 def norm(s): return re.sub(r'[-_.]+','-',s).lower()
 def resolve(name,paths):
@@ -33,6 +48,10 @@ def scan(module,paths):
             if not p or p.stat().st_size>2000000:return None
             cache[mod]=(ast.parse(p.read_text(encoding='utf-8-sig')),p)
         return cache[mod]
+    def origin(mod, path, node):
+        package = mod if path.name.startswith('__init__.') else mod.rpartition('.')[0]
+        return importlib.util.resolve_name('.' * node.level + (node.module or ''), package)
+
     def find(mod,name,depth=0):
         if depth>5:return None
         item=tree(mod)
@@ -43,8 +62,7 @@ def scan(module,paths):
             if isinstance(n,ast.ImportFrom):
                 for a in n.names:
                     if (a.asname or a.name)!=name:continue
-                    base=mod.split('.') if p.name.startswith('__init__.') else mod.split('.')[:-1]
-                    target='.'.join((base[:len(base)-n.level+1] if n.level else [])+([n.module] if n.module else []))
+                    target=origin(mod,p,n)
                     if target:return find(target,a.name,depth+1)
     def add(name,n):
         if name.startswith('_') or any(b['id']==name for b in blocks):return
@@ -94,11 +112,30 @@ def scan(module,paths):
         elif isinstance(n,ast.ImportFrom):
             for a in n.names:
                 name=a.asname or a.name
-                if name.startswith('_') or name=='*':continue
+                if name=='*':
+                    try:
+                        source = origin(module,p,n)
+                        imported = tree(source)
+                        if not imported: continue
+                        # Only expose names explicitly exported by a literal __all__.
+                        for declaration in imported[0].body:
+                            if not isinstance(declaration, ast.Assign) or not any(isinstance(k, ast.Name) and k.id=='__all__' for k in declaration.targets):
+                                continue
+                            value = declaration.value
+                            if isinstance(value, (ast.List, ast.Tuple)):
+                                for member in value.elts:
+                                    if len(blocks)>=480: break
+                                    if isinstance(member, ast.Constant) and isinstance(member.value,str):
+                                        definition=find(source, member.value)
+                                        if definition: add(member.value,definition)
+                    except (ImportError,SyntaxError,OSError,UnicodeError):
+                        skipped.append(name+': source unreadable')
+                    continue
+                if name.startswith('_'):continue
                 try:
                     target=find(module,name)
                     if target:add(name,target)
-                except (SyntaxError,OSError,UnicodeError):skipped.append(name+': source unreadable')
+                except (ImportError,SyntaxError,OSError,UnicodeError):skipped.append(name+': source unreadable')
     return {'module':module,'blocks':blocks[:500],'locale':locale,'skipped':skipped,'source':str(p)}
 def main():
     name=sys.argv[1]
