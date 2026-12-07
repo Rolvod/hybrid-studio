@@ -141,20 +141,47 @@ async function main(){
       });
     }
     await check('Lua reload preserves occupied socket indices','persistence',async()=>{
-      const indices=()=>page.evaluate(()=>ws.getBlockById('qa-table').inputList.filter(i=>i.connection?.targetBlock()).map(i=>i.name));
-      await page.evaluate(()=>{
-        const t=ws.getBlockById('qa-table');
-        for (const i of [0,5,9]) {
-          const input=t.getInput('ADD'+i);
-          if(!input.connection.isConnected()){
-            const number=ws.newBlock('math_number');number.initSvg();number.render();input.connection.connect(number.outputConnection);
-          }
-        }
+      // Observe a real write after startup so the assertion includes project UI restoration.
+      await page.addInitScript(()=>{
+        const write=Storage.prototype.setItem;
+        Storage.prototype.setItem=function(key,value){
+          const result=write.call(this,key,value);
+          if(key==='hs-project-draft:lua')window.qaDraftWritten=true;
+          return result;
+        };
       });
-      assert.deepEqual(await indices(),['ADD0','ADD5','ADD9']);
-      await page.waitForFunction(()=>JSON.parse(localStorage.getItem('hs-lua-draft'))?.workspace?.blocks?.blocks?.some(b=>b.id==='qa-table' && [0,5,9].every(i=>b.inputs?.['ADD'+i])));
-      await page.reload();await page.waitForFunction(()=>!!ws.getBlockById('qa-table'));
-      assert.deepEqual(await indices(),['ADD0','ADD5','ADD9']);
+      const slots=['ADD0','ADD5','ADD9'];
+      await page.evaluate(slots=>{
+        const inputs=Object.fromEntries(slots.map(key=>[key,{block:{
+          type:'math_number',id:'qa-'+key,fields:{NUM:0}
+        }}]));
+        load({workspace:{blocks:{languageVersion:0,blocks:[{type:'lists_create_with',
+          id:'qa-table',extraState:{itemCount:10},inputs}]}}});
+      },slots);
+      await page.waitForFunction(()=>{
+        const saved=JSON.parse(localStorage.getItem('hs-project-draft:lua'));
+        return saved?.blocks?.blocks?.[0]?.inputs?.ADD9?.block?.id==='qa-ADD9';
+      });
+      for(const round of [1,2,3]){
+        // Edit and reload in one turn, before the periodic project backup can run.
+        const navigation=page.waitForNavigation({waitUntil:'load'});
+        await page.evaluate(({slots,round})=>{
+          slots.forEach((key,i)=>ws.getBlockById('qa-'+key).setFieldValue(String(10*round+i),'NUM'));
+          refresh();
+          location.reload();
+        },{slots,round});
+        await navigation;
+        await page.waitForFunction(()=>window.qaDraftWritten);
+        const restored=await page.evaluate(()=>{
+          const table=ws.getBlockById('qa-table');
+          return {count:table?.itemCount_,entries:table?.inputList.flatMap(input=>{
+            const block=input.connection?.targetBlock();
+            return block?[[input.name,block.id,Number(block.getFieldValue('NUM'))]]:[];
+          })};
+        });
+        assert.deepEqual(restored,{count:10,entries:slots.map((key,i)=>[key,'qa-'+key,10*round+i])});
+      }
+      return 'Three immediate reloads preserved socket positions, block IDs and values';
     });
     await check('An empty context search explains the empty list','UX',async()=>{
       await page.evaluate(()=>ws.getBlockById('qa-table').select());
