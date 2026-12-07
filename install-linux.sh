@@ -11,7 +11,14 @@ tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 base="https://github.com/electron/electron/releases/download/v${version}"
 curl -fL "$base/$archive" -o "$tmp/$archive"
 curl -fL "$base/SHASUMS256.txt" -o "$tmp/SHASUMS256.txt"
-(cd "$tmp"; grep -F " $archive" SHASUMS256.txt | sha256sum -c -)
+(
+  cd "$tmp"
+  awk -v file="$archive" '
+    { sub(/\r$/, "") }
+    $2 == file || $2 == "*" file { print; matches++ }
+    END { if (matches != 1) { print "Expected one checksum for " file > "/dev/stderr"; exit 1 } }
+  ' SHASUMS256.txt | sha256sum --strict -c -
+)
 mkdir -p "$tmp/dist"
 unzip -q "$tmp/$archive" -d "$tmp/dist"
 "$tmp/dist/electron" --version
