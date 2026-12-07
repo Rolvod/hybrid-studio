@@ -33,9 +33,27 @@ scenarios.push(
     socket:'X',label:'таблица с произвольным количеством элементов',query:'таблица',expectedType:'lists_create_with'}
 );
 
+for(const [language,file,numberLabel,textLabel] of [
+  ['Python','index.html','Число','Текст'],
+  ['JavaScript','javascript.html','число','строка текст'],
+  ['Lua','lua.html','число','строка текст']
+]){
+  for(const [type,label,query] of [['math_number',numberLabel,'число'],['text',textLabel,'текст']]){
+    scenarios.push({language,file,goal:'Сравнить с константой: '+type,topFive:true,
+      blocks:[{type:'logic_compare',id:'target',inputs:{A:{block:{type}}}}],
+      socket:'B',label,query,expectedType:type});
+  }
+}
+scenarios.push({language:'Lua',file:'lua.html',goal:'Добавить запись в недавно созданную таблицу',topFive:true,
+  variables:[{name:'count',id:'q-count'},{name:'orders',id:'q-orders'}],
+  blocks:[{type:'lua_local',fields:{VAR:{id:'q-count'}},inputs:{X:{block:{type:'math_number'}}},
+    next:{block:{type:'lua_local',fields:{VAR:{id:'q-orders'}},inputs:{X:{block:{type:'lists_create_with'}}},
+      next:{block:{type:'lua_append',id:'target'}}}}}],
+  socket:'T',label:'Получить orders',query:'orders',expectedType:'variables_get',field:['VAR','q-orders']});
+
 async function measure(page, s, query) {
-  await page.evaluate(({blocks,socket})=>{
-    load({workspace:{blocks:{languageVersion:0,blocks}}});
+  await page.evaluate(({blocks,socket,variables})=>{
+    load({workspace:{variables,blocks:{languageVersion:0,blocks}}});
     const owner=ws.getBlockById('target');
     window.koeOpen(owner.getInput(socket).connection,owner);
   },s);
@@ -56,7 +74,7 @@ async function measure(page, s, query) {
     const rows=[...list.querySelectorAll('.workflowChoice')];
     const names=rows.map(row=>row.querySelector('strong').textContent.trim());
     const index=names.findIndex(name=>name.toLowerCase()===label.toLowerCase());
-    const result={rank:index<0?null:index+1,total:rows.length,firstThree:names.slice(0,3)};
+    const result={rank:index<0?null:index+1,total:rows.length,firstFive:names.slice(0,5)};
     if(index<0)return result;
     const title=rows[index].querySelector('strong');
     const visible=()=>{
@@ -111,6 +129,7 @@ async function main(){
           const row={language:s.language,goal:s.goal,viewport:width+'x'+height,query};
           try{
             Object.assign(row,await measure(page,s,query));
+            if(!query && s.topFive)assert(row.rank!==null && row.rank<=5,'Цель должна быть в первой пятёрке');
             if(s.firstWithoutSearch && !query){
               assert.equal(row.rank,1,'Число должно быть первым для числа повторений');
               assert.equal(row.initiallyVisible,true);
