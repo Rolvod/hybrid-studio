@@ -88,6 +88,11 @@ function luaRows(owner,target){
   if(['lua_each','lua_pairs'].includes(outer?.type))for(const k of ['K','NAME']){const n=outer.getFieldValue(k);if(!locals.has(n))locals.set(n,{name:n})}
   cursor=outer;
  }
+ if(owner?.type==='lua_def' && target===owner.getInput('BODY').connection){
+  for(const name of owner.getFieldValue('PARAMS').split(',').map(s=>s.trim()).filter(Boolean)){
+   add('lua_return','Вернуть '+name,{}, {X:{type:'lua_arg',fields:{NAME:name}}},'возврат результата return');
+  }
+ }
  const all=ws.getAllBlocks(false);
  for(const b of all)if(b.type==='variables_set'&&!b.getSurroundParent()){const v=variable(b);if(v&&!all.some(x=>x.type==='lua_local'&&x.getFieldValue('VAR')===v.getId()))visible.set(v.name,{v,type:infer(b.getInputTargetBlock('VALUE'))})}
  for(const [n,v] of locals)visible.set(n,v);

@@ -41,17 +41,21 @@ const HSContextIntent = (() => {
     if(!owner || !target)return rows;
     const input=owner.inputList.find(item=>item.connection===target);
     const role=HSBlockRoles.role(owner.type,input?.name || 'NEXT',owner);
+    if(role==='terminal')return [];
     if(semantic?.constructorBody){
       return rows.filter(r=>r.constructorAction).sort((a,b)=>{
         const priority=r=>r.n.type.includes('_super')?2:r.n.inputs?.VALUE?1:0;
         return priority(b)-priority(a);
       });
     }
-    if(role==='terminal')return [];
     const family=choices[role];
     if(family){
       const preferred=[],rest=[];
       for(const row of rows)(family.test((row.n||row).type)?preferred:rest).push(row);
+      if(role==='method' || role==='functionBody'){
+        const bound=row=>Object.keys((row.n||row).inputs||{}).length>0;
+        preferred.sort((a,b)=>Number(bound(b))-Number(bound(a)));
+      }
       rows=preferred.concat(rest);
     }
     if(target===owner.nextConnection && ['variables_set','lua_local'].includes(owner.type)){

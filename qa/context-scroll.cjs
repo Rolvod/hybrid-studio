@@ -62,10 +62,29 @@ for(const [language,file,p] of [['Python','index.html','hs_oop_'],['JavaScript',
   }}}}];
   scenarios.push({language,file,blocks,goal:'Сохранить параметр конструктора',socket:'BODY',
     label:'Сохранить name в свойстве name',query:'name',expectedType:p+'self_set',
-    field:['NAME','name'],param:p+'param',firstWithoutSearch:true});
+    field:['NAME','name'],nested:['VALUE',p+'param','name'],firstWithoutSearch:true});
   scenarios.push({language,file,blocks,goal:'Добавить метод после конструктора',socket:'NEXT',
     label:'Создать метод',query:'метод',expectedType:p+'method',firstWithoutSearch:true});
 }
+
+for(const [language,file,p] of [['Python','index.html','hs_'],['JavaScript','javascript.html','js_'],['Lua','lua.html','lua_']]){
+  const lua=language==='Lua';
+  scenarios.push({language,file,goal:'Вернуть аргумент из тела функции',socket:'BODY',
+    blocks:[{type:p+(lua?'def':'scope_def'),id:'target',fields:{NAME:'invoice',PARAMS:'total'}}],
+    label:'Вернуть total',query:'total',expectedType:p+(lua?'return':'scope_return'),topFive:true,
+    nested:[lua?'X':'VALUE',p+(lua?'arg':'scope_get'),'total']});
+  if(lua)continue;
+  scenarios.push({language,file,goal:'Вернуть сохранённое свойство из метода',socket:'BODY',
+    blocks:[{type:p+'oop_class',fields:{NAME:'Player'},inputs:{BODY:{block:{
+      type:p+'oop_constructor',inputs:{BODY:{block:{type:p+'oop_self_set',fields:{NAME:'health'}}}},
+      next:{block:{type:p+'oop_method',id:'target',fields:{NAME:'getHealth'}}}
+    }}}}],label:'Вернуть свойство health',query:'health',expectedType:p+'scope_return',topFive:true,
+    nested:['VALUE',p+'oop_self_get','health']});
+}
+scenarios.push({language:'JavaScript',file:'javascript.html',goal:'Инициализировать базовый класс',socket:'BODY',
+  blocks:[{type:'js_oop_class',fields:{NAME:'Player',BASE:'Character'},inputs:{BODY:{block:{
+    type:'js_oop_constructor',id:'target',fields:{PARAMS:'name'}
+  }}}}],label:'Вызвать конструктор Character',query:'Character',expectedType:'js_oop_super0',firstWithoutSearch:true});
 
 async function measure(page, s, query) {
   await page.evaluate(({blocks,socket,variables})=>{
@@ -115,12 +134,12 @@ async function measure(page, s, query) {
   },s.label);
   if(metric.rank!==null){
     await panel.locator('.workflowChoice strong').nth(metric.rank-1).click();
-    const actual=await page.evaluate(({socket,field,receiver,param})=>{
+    const actual=await page.evaluate(({socket,field,receiver,nested})=>{
       const target=ws.getBlockById('target');
       const child=socket==='NEXT'?target.getNextBlock():target.getInputTargetBlock(socket);
-      return [child?.type,field?child?.getFieldValue(field[0]):null,receiver?child?.getInputTargetBlock('T')?.getFieldValue('VAR'):null,param?child?.getInputTargetBlock('VALUE')?.type:null,param?child?.getInputTargetBlock('VALUE')?.getFieldValue('NAME'):null];
+      return [child?.type,field?child?.getFieldValue(field[0]):null,receiver?child?.getInputTargetBlock('T')?.getFieldValue('VAR'):null,nested?child?.getInputTargetBlock(nested[0])?.type:null,nested?child?.getInputTargetBlock(nested[0])?.getFieldValue('NAME'):null];
     },s);
-    assert.deepEqual(actual,[s.expectedType,s.field?.[1]??null,s.receiver??null,s.param??null,s.param?'name':null]);
+    assert.deepEqual(actual,[s.expectedType,s.field?.[1]??null,s.receiver??null,s.nested?.[1]??null,s.nested?.[2]??null]);
   } else await page.keyboard.press('Escape');
   return metric;
 }

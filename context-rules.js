@@ -9,6 +9,10 @@ function bindings(owner){const result=new Map(),sc=scopeOf(owner);if(sc){for(con
 for(let x=owner;x&&x!==sc;x=x.getSurroundParent?.())if(/_scope_(for|each)$|^hs_local_foreach$/.test(x.type)){const n=x.getFieldValue('NAME');if(n)result.set(n,'Счётчик')}
 return result}
 function legacy(t){return /^(hs_return|hs_local_(get|set|change|foreach)|(?:hs|js)_oop_return)$/.test(t)}
+function classDirectBody(member,owner,target){
+  return owner===member && target===member.getInput('BODY')?.connection ||
+    owner.getSurroundParent()===member && target===owner.nextConnection;
+}
 function prepare(B,ws,rows,ctx,target,catalog=[]){
 if(!target)return rows;
 const p=ctx.lang==='python'?'hs_':'js_',oop=p+'oop_',sc=p+'scope_',body=classBody(ctx.owner,target),value=target.type===B.ConnectionType.INPUT_VALUE;
@@ -22,7 +26,7 @@ if((target.getCheck()||[]).includes('HS_DECORATOR')){ctx.hint='Добавить 
   return (hasConstructor?['method']:['constructor','method']).map(k=>({label:labels[oop+k],example:k==='constructor'?'__init__ / constructor':'method(...)',n:node(oop+k),keywords:labels[oop+k],type:oop+k}));
 }
 const constructor=ctx.sc?.type===oop+'constructor'?ctx.sc:null;
-if(constructor && !value && (ctx.owner===constructor || ctx.owner.getSurroundParent()===constructor)){
+if(constructor && !value && (classDirectBody(constructor,ctx.owner,target))){
   const assigned=new Set();
   let calledSuper=false;
   // Only statements before this insertion point have initialized the object.
@@ -54,6 +58,14 @@ if(constructor && !value && (ctx.owner===constructor || ctx.owner.getSurroundPar
 }
 const seen=new Set(rows.map(r=>r.n?.type));
 for(const d of catalog)if(!seen.has(d.type)){add(d.label.replace(/%\d+/g,'□'),d.type);seen.add(d.type)}
+if(ctx.sc?.type===oop+'method' && !value && classDirectBody(ctx.sc,ctx.owner,target)){
+  const cls=ctx.sc.getSurroundParent();
+  const props=ctx.classes.get(cls?.getFieldValue('NAME'))?.props||[];
+  for(const name of props)add('Вернуть свойство '+name,sc+'return',{}, {VALUE:node(oop+'self_get',{NAME:name})});
+}
+if(!value && ctx.sc?.type===sc+'def' && ctx.owner===ctx.sc && target===ctx.sc.getInput('BODY')?.connection){
+  for(const [name,kind] of bindings(ctx.owner))if(kind!=='Локальная переменная')add('Вернуть '+name,sc+'return',{}, {VALUE:node(sc+'get',{NAME:name})});
+}
 const names=bindings(ctx.owner);if(value){for(const [name,kind] of names)add(kind+' '+name,sc+'get',{NAME:name});}
 if(!value){add('Если условие','controls_if');add('Повторить','controls_repeat_ext');add('Задать переменную','variables_set');if(ctx.sc){add('Задать локальную',sc+'set');add('Вернуть результат',sc+'return')}}
 const unique=new Set();return rows.filter(r=>{const t=r.n?.type;if(!t||legacy(t)||!compatible(B,target,shape(B,t)))return false;if(/^hs_scope_(keyword|unpack|unpack_kw)$/.test(t)&&(!/^(A|ARG)\d+$/.test(ctx.owner?.inputList?.find(i=>i.connection===target)?.name||'')||!/^hs_(scope_call|oop_(call|new|super))\d+|^hbp_/.test(ctx.owner?.type||'')))return false;if(t===sc+'get'&&!names.has(r.n.fields?.NAME))return false;if(t===sc+'set'&&!ctx.sc)return false;if(/_oop_(self|self_get|self_set|param|super\d+)$/.test(t)&&!/_oop_(method|constructor)$/.test(ctx.sc?.type||''))return false;if(/_oop_(method|constructor)$/.test(t))return (target.getCheck()||[]).includes('HS_CLASS_MEMBER');if((target.getCheck()||[]).includes('HS_CLASS_MEMBER'))return false;if(/_scope_return$|^hs_return$/.test(t)&&!ctx.sc)return false;if(/_scope_get$|_scope_set$/.test(t)&&!ctx.sc&&!r.n.fields?.NAME)return false;const key=JSON.stringify(r.n);if(unique.has(key))return false;unique.add(key);return true});
