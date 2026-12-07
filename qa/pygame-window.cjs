@@ -40,11 +40,15 @@ async function main() {
       await page.locator('#run').click();
       try {
         await page.waitForFunction(() => document.querySelector('#terminal').textContent.includes('WINDOW_READY'));
-        if (stop) await page.locator('#stop').click();
+        if (stop) {
+          assert(await page.locator('#run').isDisabled());
+          await page.locator('#stop').click();
+        }
         await page.waitForFunction(() => !document.querySelector('#run').disabled);
         const output = await page.locator('#terminal').innerText();
         assert.match(output, /WINDOW_READY \S+ \(320, 200\)/);
-        if (stop) assert(!output.includes('QUIT_HANDLED'));
+        // SDL may turn SIGTERM into a handled quit event on Linux.
+        if (stop) assert.match(output, /\[exit (?:null|-?\d+)\]/);
         else assert.match(output, /QUIT_HANDLED[\s\S]*\[exit 0\]/);
         console.log(stop ? 'Stopped via Studio' : 'Handled SDL quit', output);
       } catch (error) {
