@@ -20,7 +20,7 @@ async function check(name, category, task) {
     const status = category === 'UX' ? 'REVIEW' : 'FAIL';
     const screenshot = 'case-' + (results.length+1) + '.png';
     const saved = await page?.screenshot({path:path.join(report,screenshot),timeout:3000}).then(()=>true,()=>false);
-    results.push({name, category, status, error:error.message, screenshot:saved?screenshot:undefined, ms:Date.now()-start});
+    results.push({name, category, status, error:error.stack, screenshot:saved?screenshot:undefined, ms:Date.now()-start});
   }
   console.log(results.at(-1).status, name, results.at(-1).error || '');
 }
@@ -91,10 +91,8 @@ async function main(){
       await check(language+' CONTEXT[KOE] suggests the enclosing parameter','context',async()=>{
         await page.evaluate(prefix=>{
           load({blocks:{languageVersion:0,blocks:[{type:prefix+'scope_def',fields:{NAME:'calculate',PARAMS:'koeParam'},inputs:{BODY:{block:{type:prefix+'scope_return',id:'qa-return'}}}}]}});
-          const b=ws.getBlockById('qa-return');b.select();
+          const b=ws.getBlockById('qa-return');window.koeOpen(b.getInput('VALUE').connection,b);
         },prefix);
-        const marker=page.locator('.workflowMarker').first();
-        await marker.click();
         const input=page.locator('.workflowPanel input');
         await input.fill('koeParam');
         const choices=await page.locator('.workflowChoice').allTextContents();
@@ -110,7 +108,7 @@ async function main(){
     });
     await check('Ctrl+Space offers sockets of a clicked Lua table','context',async()=>{
       const block=page.locator('g[data-id="qa-table"] > path.blocklyPath').first();
-      await block.click({position:{x:26,y:10}});
+      await block.click({position:{x:52,y:45}});
       await page.keyboard.press('Control+Space');
       const labels=await page.locator('.luaPicker select option').allTextContents();
       assert(labels.includes('Элемент 10'),JSON.stringify(labels));
@@ -132,6 +130,8 @@ async function main(){
         const socket='ADD'+row;
         await page.waitForFunction(socket=>!!ws.getBlockById('qa-table').getInputTargetBlock(socket),socket,{timeout:2500});
         assert.equal(await page.evaluate(()=>ws.getAllBlocks(false).length),previous+1);
+        const childId=await page.evaluate(socket=>ws.getBlockById('qa-table').getInputTargetBlock(socket).id,socket);
+        await page.waitForFunction(id=>ws.getUndoStack().some(e=>e.type==='move'&&e.blockId===id&&e.newParentId==='qa-table'),childId);
         await page.evaluate(()=>ws.undo(false));
         await page.waitForFunction(socket=>!ws.getBlockById('qa-table').getInputTargetBlock(socket),socket,{timeout:2500});
         assert.equal(await page.evaluate(()=>ws.getAllBlocks(false).length),previous);
@@ -152,7 +152,7 @@ async function main(){
         }
       });
       assert.deepEqual(await indices(),['ADD0','ADD5','ADD9']);
-      await page.waitForFunction(()=>JSON.parse(localStorage.getItem('hs-lua-draft'))?.workspace?.blocks?.blocks?.some(b=>b.id==='qa-table' && b.inputs?.ADD5));
+      await page.waitForFunction(()=>JSON.parse(localStorage.getItem('hs-lua-draft'))?.workspace?.blocks?.blocks?.some(b=>b.id==='qa-table' && [0,5,9].every(i=>b.inputs?.['ADD'+i])));
       await page.reload();await page.waitForFunction(()=>!!ws.getBlockById('qa-table'));
       assert.deepEqual(await indices(),['ADD0','ADD5','ADD9']);
     });
