@@ -1,0 +1,35 @@
+name: KOE menu scrolling
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'qa/context-scroll.cjs'
+      - '.github/workflows/context-scroll.yml'
+      - 'workflow.js'
+      - 'js-context.js'
+      - 'lua.js'
+      - 'context-rules.js'
+      - 'semantic.js'
+      - 'search.js'
+      - 'context-preview.js'
+      - 'face.css'
+      - '*.html'
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: xvfb-run -a node qa/context-scroll.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: koe-menu-scroll
+          path: out/context-scroll/
