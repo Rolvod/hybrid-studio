@@ -9,6 +9,7 @@ on:
       - 'packs.js'
       - 'lua.js'
       - 'project-files.js'
+      - 'project-ui.js'
 permissions:
   contents: read
 jobs:
