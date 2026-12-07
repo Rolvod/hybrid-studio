@@ -25,6 +25,8 @@ for (const [language, prefix, file] of [
   }
 }
 scenarios.push(
+  {language:'Python',file:'index.html',goal:'Проверить, пуст ли текст',blocks:[{type:'controls_if',id:'target'}],
+    socket:'IF0',label:'Пустой текст',query:'пустой текст',expectedType:'text_isEmpty'},
   {language:'Lua',file:'lua.html',goal:'Задать число повторений',blocks:[{type:'lua_repeat',id:'target'}],
     firstWithoutSearch:true,socket:'N',label:'число',query:'число',expectedType:'math_number'},
   {language:'Lua',file:'lua.html',goal:'Создать таблицу для вывода',blocks:[{type:'lua_print',id:'target'}],
@@ -39,6 +41,14 @@ async function measure(page, s, query) {
   },s);
   const panel=page.locator('.workflowPanel');
   if(query) await panel.locator('input').fill(query);
+  else {
+    const input=panel.locator('input');
+    await input.fill('qzxunmatched');
+    assert.match(await panel.getByRole('status').innerText(),/совпадений нет/i);
+    await panel.getByRole('button',{name:'Очистить поиск'}).click();
+    assert.equal(await input.inputValue(),'');
+    assert(await input.evaluate(el=>document.activeElement===el));
+  }
   const metric=await panel.locator('.workflowList').evaluate(async(list,label)=>{
     // Read geometry after preview layout. Advance by 75% of the visible list each time.
     const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
