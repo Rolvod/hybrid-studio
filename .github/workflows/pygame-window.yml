@@ -1,0 +1,36 @@
+name: Desktop Pygame window
+on:
+  workflow_dispatch:
+  push:
+    paths: ['qa/pygame-window.cjs', '.github/workflows/pygame-window.yml', 'python-runtime.js', 'main.js']
+permissions:
+  contents: read
+jobs:
+  window:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - name: Install Pygame in the selected interpreter
+        shell: bash
+        run: |
+          python -m venv .qa-venv
+          if [[ "$RUNNER_OS" == Windows ]]; then py=.qa-venv/Scripts/python.exe; else py=.qa-venv/bin/python; fi
+          "$py" -m pip install pygame==2.6.1
+          echo "QA_PYTHON=$("$py" -c 'import sys; print(sys.executable)')" >> "$GITHUB_ENV"
+      - name: Open a native window from Studio, close, stop and restart
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == Linux ]]; then xvfb-run -a node qa/pygame-window.cjs; else node qa/pygame-window.cjs; fi
