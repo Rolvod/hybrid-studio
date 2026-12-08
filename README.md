@@ -1,24 +1,22 @@
-# Hybrid Studio
+# Hybrid Studio 0.12.0-beta.1 · Block Atlas
 
-## Desktop beta
+Build Python, JavaScript and Lua programs with blocks, inspect their source and run them locally. Open block help with **?** to compare an assembly with the code it generates. Press **Ctrl+Space** for suggestions at the current socket.
 
-Download the Windows setup executable or Linux AppImage from [GitHub Releases](https://github.com/Rolvod/hybrid-studio/releases).
+## Install
 
+Choose an asset on the [release page](https://github.com/Rolvod/hybrid-studio/releases/tag/v0.12.0-beta.1).
 
-**Think. Create. Don't memorize.**
+| System | Download and install |
+| --- | --- |
+| Windows x64 | Open the Hybrid-Studio-Setup executable. |
+| Linux Mint or Ubuntu x64 | Open the .deb in the package installer. Start Hybrid Studio from the applications menu. |
+| Portable Linux x64 | Download the AppImage, allow execution in file properties and open it. |
 
-An experimental desktop visual programming IDE for Python and JavaScript. Build algorithms with blocks, context-aware suggestions and intent search while inspecting and exporting real source code. The programmer remains in control of the logic.
+Close the editor before upgrading. The installers include JavaScript and Lua. Install Python 3 to run Python programs.
 
-## Current version: 0.9.9.3 — SIGMA FIX
+## Interface and extensions
 
-- Python and JavaScript workspaces with independent autosaves.
-- Search, context actions, socket insertion and composite actions.
-- Source preview, export and local execution.
-- Electron and Google Blockly; development assisted by AI, with user-led design and manual testing.
-
-- Hybrid Block Packs (HBP): JSON extensions, localization and conservative API discovery.
-- Shared OOP and scope blocks; Python decorators and variadic argument blocks.
-- Context[KOE] socket previews and language-specific catalogs.
+Choose Russian, English or Kazakh from the top bar. Translation coverage varies for hints and blocks. Each extension uses its own JSON translation independently of the interface language. See [Hybrid Block Packs](HBP.md).
 
 ## Why Hybrid Studio exists
 
@@ -30,18 +28,10 @@ The goal is not to replace programming or generate entire applications for the u
 
 ## Pocket Edition
 
-**Hybrid Studio: Pocket Edition (HSPE)** is a separate experimental Android project with a touch-first interface, Python and JavaScript execution, and project exchange with the desktop edition. Its 0.6 update, **THANK YOU HS!**, brings shared desktop OOP, scope, context and HBP modules to mobile. The APK build has succeeded; the new mobile features are still undergoing device testing. Mobile runtime and library compatibility are more limited than on desktop.
+[Hybrid Studio Pocket Edition](https://github.com/Rolvod/hybrid-studio-mobile) is the Android editor for Python and JavaScript. HSPE 0.7.8 supports touch editing, block examples and project exchange with desktop.
 
-*Think. Create. Don't memorize. Anywhere.*
+## Run from source
 
-## Getting started
+Use the lua-amateura branch with Node.js 24. Run `npm ci`, then `npm start`. Run `npm test` to check generators and context rules. Execute only trusted programs. See the [changelog](CHANGELOG.md), [roadmap](ROADMAP.md), [project history](HISTORY-ORIGINAL.md) and [Russian README](README.ru.md).
 
-Install Node.js 24 LTS and Python 3. On Linux x86_64 use `bash install-linux.sh`, then `npm start`. On other platforms try `npm install` and `npm start` (not fully tested). Do not run as root. Export project backups before upgrading. Run only trusted code: execution is not sandboxed.
-
-`npm test` checks context rules, scope bindings, HBP, OOP, semantic ranking and Python argument generation without launching Electron. `node sigma-test.cjs` additionally exercises the Electron renderer, workspace serialization, history, toolbox navigation and basic execution in both languages. Manual usability testing is still necessary.
-
-See [CHANGELOG](CHANGELOG.md), [ROADMAP](ROADMAP.md), [manifesto](MANIFESTO.md), [Russian documentation](README.ru.md), and [original archive notes](HISTORY-ORIGINAL.md).
-
-## History and license
-
-Tags v0.1.0 through v0.8.1 preserve 17 archived snapshots. Commit dates are import dates, not original release dates. MIT applies to project-owned code; third-party components retain their own licenses. Historical snapshots may contain outdated dependencies; use the current version for testing.
+Hybrid Studio is built with Electron and Blockly. Project-owned code is distributed under the MIT license.

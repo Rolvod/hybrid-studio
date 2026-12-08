@@ -9,7 +9,7 @@ ipcMain.handle('project-create',(e,rel,kind,content)=>pf.create(projectRoot(e),r
 ipcMain.handle('project-save',(e,rel,content,expected)=>pf.save(projectRoot(e),rel,content,expected));
 ipcMain.handle('project-tree',async e=>{let root=roots.get(e.sender.id);if(!root){try{const saved=JSON.parse(await fs.readFile(sessionPath(),'utf8'));if(!saved.root)return null;root=await fs.realpath(saved.root);const data=await tree(root);roots.set(e.sender.id,root);const id=e.sender.id;e.sender.once('destroyed',()=>roots.delete(id));return data}catch{return null}}return tree(root)});
 ipcMain.handle('project-close',async e=>{await remember(null);roots.delete(e.sender.id);return true});
-app.whenReady().then(()=>{const w=new BrowserWindow({width:1440,height:900,webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false}});w.loadFile('index.html');});
+app.whenReady().then(()=>{const w=new BrowserWindow({width:1440,height:900,webPreferences:{additionalArguments:['--hs-edition='+app.getVersion()+' · '+require('./package.json').releaseName],preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false}});w.loadFile('index.html');});
 app.on('window-all-closed',()=>{child?.kill();app.quit()});
 ipcMain.handle('run',async(e,code,language='python',entry=null)=>{if(child)return false;const sender=e.sender;const file=entry?await pf.resolve(projectRoot(e),entry):null;const python=language==='javascript'||language==='lua'?null:await pythonExecutable(BrowserWindow.fromWebContents(sender));
 if(child||(!python&&language!=='javascript'&&language!=='lua'))return false;

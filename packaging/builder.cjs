@@ -8,5 +8,6 @@ module.exports = {
   ],
   win: { target: ['nsis'], artifactName: 'Hybrid-Studio-Setup-${version}-${arch}.${ext}' },
   nsis: { oneClick: true, perMachine: false, deleteAppDataOnUninstall: false },
-  linux: { target: ['AppImage'], category: 'Development', artifactName: 'Hybrid-Studio-${version}-${arch}.${ext}' }
+  deb: { maintainer: 'Hybrid Studio <Rolvod@users.noreply.github.com>' },
+  linux: { target: ['AppImage', 'deb'], category: 'Development', artifactName: 'Hybrid-Studio-${version}-${arch}.${ext}' }
 };

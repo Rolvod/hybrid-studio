@@ -47,19 +47,24 @@ jobs:
             node packaging/smoke.cjs installed (Join-Path $destination 'Hybrid Studio.exe')
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
-      - name: Build and check Linux AppImage
+      - name: Build and check Linux AppImage and Debian installer
         if: runner.os == 'Linux'
         run: |
-          npm run dist -- --linux AppImage --x64
+          npm run dist -- --linux AppImage deb --x64
           xvfb-run -a node packaging/smoke.cjs seed
           dist/*.AppImage --appimage-extract >/dev/null
           xvfb-run -a node packaging/smoke.cjs installed "$PWD/squashfs-root/hybrid-studio"
+          sudo apt-get install -y ./dist/*.deb
+          installed=$(dpkg-query -L hybrid-studio | grep '/hybrid-studio$' | while read -r file; do if [[ -f "$file" && -x "$file" ]]; then echo "$file"; break; fi; done)
+          test -n "$installed"
+          xvfb-run -a node packaging/smoke.cjs installed "$installed"
       - uses: actions/upload-artifact@v4
         with:
           name: Hybrid-Studio-${{ runner.os }}-x64
           path: |
             dist/Hybrid-Studio-*.exe
             dist/Hybrid-Studio-*.AppImage
+            dist/Hybrid-Studio-*.deb
           if-no-files-found: error
   release:
     needs: build
@@ -78,4 +83,4 @@ jobs:
         run: |
           version=$(node -p 'require("./package.json").version')
           [[ "$version" == *-beta.* ]]
-          gh release create "v$version" installers/* --prerelease --target "$GITHUB_SHA" --title "Hybrid Studio $version" --notes-file packaging/beta-notes.md
+          gh release create "v$version" installers/* --prerelease --target "$GITHUB_SHA" --title "Hybrid Studio $version · $(node -p 'require("./package.json").releaseName')" --notes-file packaging/beta-notes.md

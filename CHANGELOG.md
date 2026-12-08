@@ -1,3 +1,10 @@
+## 0.12.0-beta.1 — Block Atlas
+
+- Desktop block help pairs an example assembly with generated source. Context suggestions and ordered HBP catalogs help users choose their next block.
+- Added English and Kazakh interface choices alongside Russian. HBP translations follow the JSON selected for the extension.
+- Python, JavaScript and Lua windows show the same release name and package version.
+- Windows x64 Setup, Linux x64 AppImage and a Debian package for Linux Mint and Ubuntu.
+
 ## 0.11.2.2 — CONTEXT[KOE] POLISH
 
 - Reuse shared Blockly previews for Lua context choices; dark socket selector, readable socket labels, keyboard navigation and contextual row metadata.

@@ -12,6 +12,10 @@ async function main() {
   try {
     const page = await app.firstWindow();
     await page.waitForFunction(() => !!window.Blockly?.getMainWorkspace());
+    const manifest = require('../package.json');
+    const edition = manifest.version + ' · ' + manifest.releaseName;
+    assert.equal(await page.title(), 'Hybrid Studio ' + edition);
+    assert.equal(await page.locator('#editionLabel').textContent(), edition + ' · Python');
     const profile = await app.evaluate(({app}) => app.getPath('userData'));
     assert.equal(path.basename(profile), 'hybrid-studio');
     if (mode === 'seed') {
