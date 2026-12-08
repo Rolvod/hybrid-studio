@@ -106,6 +106,7 @@ async function measure(page, s, query) {
     await panel.locator('.hsHelpButton').first().click();
     const guide=page.locator('.hsBlockHelp');
     assert((await guide.innerText()).includes('Что возвращает'));
+    assert(await guide.locator('.hsHelpCanvas .blocklyBlockCanvas [data-id]').count()>=2);
     await guide.getByRole('button',{name:'Закрыть'}).click();
     assert(await panel.isVisible());
   }
