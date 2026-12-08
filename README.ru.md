@@ -1,5 +1,7 @@
 # Hybrid Studio 0.12.0-beta.2 · Block Atlas
 
+[English](README.md) · [Скачать Block Atlas](https://github.com/Rolvod/hybrid-studio/releases/tag/v0.12.0-beta.2)
+
 Визуальный редактор Python, JavaScript и Lua. Собирайте программу из блоков, смотрите исходный код и запускайте её на ПК. Кнопка «?» показывает пример сборки рядом с кодом этой же программы. Ctrl+Space открывает контекстный подбор блоков.
 
 ## Установка
@@ -28,8 +30,20 @@ Hybrid Code Helper перенёс этот принцип в текстовый 
 
 ## Карманное издание
 
-[Hybrid Studio Pocket Edition](https://github.com/Rolvod/hybrid-studio-mobile) — отдельное Android-приложение для Python и JavaScript. Версия HSPE 0.7.8 поддерживает сенсорное редактирование, справку с примерами и обмен проектами с ПК.
+[Hybrid Studio Pocket Edition](https://github.com/Rolvod/hybrid-studio-mobile) — отдельное Android-приложение для Python и JavaScript. Доступ к мобильному репозиторию ограничен. Версия HSPE 0.7.8 поддерживает сенсорное редактирование, справку с примерами и обмен проектами с ПК.
 
 ## Запуск из исходников
 
-В ветке lua-amateura установите Node.js 24, выполните `npm ci`, затем `npm start`. Проверка генераторов и правил контекста запускается через `npm test`. [История изменений](CHANGELOG.md) · [English](README.md).
+Для сборки этой версии используйте тег выпуска и Node.js 24. Ветка разработки Block Atlas — `lua-amateura`; в `main` находится более ранняя версия исходников.
+
+```sh
+git clone --branch v0.12.0-beta.2 https://github.com/Rolvod/hybrid-studio.git
+cd hybrid-studio
+npm ci
+npm test
+npm start
+```
+
+[История изменений](CHANGELOG.md) · [Планы](ROADMAP.md) · [Классы и объекты](OOP.md) · [Архив версии 0.2](HISTORY-ORIGINAL.md)
+
+Редактор использует Electron и Blockly. Код проекта распространяется по лицензии MIT.

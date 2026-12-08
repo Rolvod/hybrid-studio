@@ -1,5 +1,7 @@
 # Hybrid Studio 0.12.0-beta.2 · Block Atlas
 
+[Русская версия](README.ru.md) · [Download Block Atlas](https://github.com/Rolvod/hybrid-studio/releases/tag/v0.12.0-beta.2)
+
 Build Python, JavaScript and Lua programs with blocks, inspect their source and run them locally. Open block help with **?** to compare an assembly with the code it generates. Press **Ctrl+Space** for suggestions at the current socket.
 
 ## Install
@@ -28,10 +30,20 @@ The goal is not to replace programming or generate entire applications for the u
 
 ## Pocket Edition
 
-[Hybrid Studio Pocket Edition](https://github.com/Rolvod/hybrid-studio-mobile) is the Android editor for Python and JavaScript. HSPE 0.7.8 supports touch editing, block examples and project exchange with desktop.
+[Hybrid Studio Pocket Edition](https://github.com/Rolvod/hybrid-studio-mobile) is the Android editor for Python and JavaScript. The Android repository is private. HSPE 0.7.8 supports touch editing, block examples and project exchange with desktop.
 
 ## Run from source
 
-Use the lua-amateura branch with Node.js 24. Run `npm ci`, then `npm start`. Run `npm test` to check generators and context rules. Execute only trusted programs. See the [changelog](CHANGELOG.md), [roadmap](ROADMAP.md), [project history](HISTORY-ORIGINAL.md) and [Russian README](README.ru.md).
+Use the release tag and Node.js 24 to build this version. Block Atlas development takes place on `lua-amateura`. The default branch contains an earlier source snapshot.
 
-Hybrid Studio is built with Electron and Blockly. Project-owned code is distributed under the MIT license.
+```sh
+git clone --branch v0.12.0-beta.2 https://github.com/Rolvod/hybrid-studio.git
+cd hybrid-studio
+npm ci
+npm test
+npm start
+```
+
+[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Classes and objects](OOP.md) · [Version 0.2 archive](HISTORY-ORIGINAL.md)
+
+Hybrid Studio uses Electron and Blockly. Project-owned code is distributed under the MIT license.

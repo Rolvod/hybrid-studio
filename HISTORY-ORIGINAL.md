@@ -1,4 +1,6 @@
-# Hybrid Studio 0.2 — Python
+# Архив: Hybrid Studio 0.2 — Python
+
+Это оригинальная инструкция для выпуска 0.2. [Актуальная версия и установка](README.ru.md).
 
 Новая версия использует Google Blockly вместо редактора 0.1. Установите Node.js (24 LTS рекомендуется) и Python 3. В Linux используется команда python3, в Windows — python.
 

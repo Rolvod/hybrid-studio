@@ -1,3 +1,5 @@
+# Desktop changelog
+
 ## 0.12.0-beta.2 — Block Atlas
 
 - Restored toolbox category icons in English and Kazakh. Localized editor actions, project empty states, context search, autosave, diagnostics and canvas controls.
@@ -8,6 +10,10 @@
 - Added English and Kazakh interface choices alongside Russian. HBP translations follow the JSON selected for the extension.
 - Python, JavaScript and Lua windows show the same release name and package version.
 - Windows x64 Setup, Linux x64 AppImage and a Debian package for Linux Mint and Ubuntu.
+
+## 0.11.3-beta.1
+
+- Packaged the desktop beta for Windows and Linux with bundled Lua and a Python interpreter selection dialog.
 
 ## 0.11.2.2 — CONTEXT[KOE] POLISH
 
