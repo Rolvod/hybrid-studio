@@ -9,7 +9,7 @@ Blockly.dialog.setPrompt((message,value,callback)=>{ask(message,value).then(call
 Blockly.dialog.setConfirm((message,callback)=>{confirmAction(message).then(callback,()=>callback(false));});
 Blockly.dialog.setAlert((message,callback)=>{notify(message).finally(()=>callback?.());});
 const specs=[];
-function add(cat,type,label,args,output,code,keywords=''){
+function add(cat,type,label,args,output,code,keywords=''){label=globalThis.HSLocale?.t(label)??label;
  const colour=({Переменные:35,Математика:135,Логика:65,Циклы:165,Строки:260,Списки:320,Функции:285,Ввод:210,Словари:300,Файлы:190,Библиотеки:220,Дополнительно:0,'Локальные переменные':35,'Множества и кортежи':175,'Встроенные функции':115,'Исключения':15})[cat]??210;
  const def={type,message0:label,args0:args,colour,tooltip:keywords||label,inputsInline:true};
  if(output)def.output=null;else{def.previousStatement=null;def.nextStatement=null;}
@@ -103,19 +103,19 @@ add('Библиотеки','hs_mathconst','математическая конс
 add('Локальные переменные','hs_local_foreach','для каждого локального %1 в %2 выполнить %3',[F('NAME','item'),V('X'),S('BODY')],false,()=>'', 'локальный цикл перебор for');
 G.forBlock.hs_local_foreach=(b,g)=>`for ${localName(b)} in ${g.valueToCode(b,'X',O.NONE)||'[]'}:\n${g.statementToCode(b,'BODY')||'    pass\n'}`;
 const builtin={Математика:['math_number','math_arithmetic','math_single','math_round','math_number_property'],Логика:['controls_if','logic_compare','logic_operation','logic_negate','logic_boolean','logic_null'],Циклы:['controls_repeat_ext','controls_whileUntil','controls_flow_statements'],Строки:['text','text_join','text_length','text_isEmpty'],Списки:['lists_create_with','lists_repeat','lists_length','lists_isEmpty','lists_getIndex','lists_setIndex']};
-const group=(name,colour,contents)=>({kind:'category',name,colour,contents});
+const group=(name,colour,contents)=>({kind:'category',name:globalThis.HSLocale?.t(name)??name,colour,contents});
 HSOOP.install('python',Blockly,G,O,specs);
 HSScope.install('python',Blockly,G,O,specs);
 for(let i=specs.length-1;i>=0;i--)if(HSContextRules.legacy(specs[i].type))specs.splice(i,1);
 const hbpGroups=HBP.boot('python',Blockly,G,O,specs);
 const items=(c)=>[...(builtin[c]||[]),...specs.filter(x=>x.cat===c&&x.type!=='hs_foreach').map(x=>x.type)].map(type=>({kind:'block',type}));
 const toolbox={kind:'categoryToolbox',contents:[
-{kind:'category',name:'Избранное',custom:'HS_FAV',colour:'#e4b65b'}, {kind:'category',name:'Недавние',custom:'HS_RECENT',colour:'#8796ad'},
-group('Переменные','#d59a52',[{kind:'category',name:'Общие',custom:'VARIABLE'},group('Изменить значение','#d59a52',items('Переменные')),group('Внутри функции','#d59a52',items('Локальные переменные'))]),
+{kind:'category',name:globalThis.HSLocale?.t('Избранное')??'Избранное',custom:'HS_FAV',colour:'#e4b65b'}, {kind:'category',name:globalThis.HSLocale?.t('Недавние')??'Недавние',custom:'HS_RECENT',colour:'#8796ad'},
+group('Переменные','#d59a52',[{kind:'category',name:globalThis.HSLocale?.t('Общие')??'Общие',custom:'VARIABLE'},group('Изменить значение','#d59a52',items('Переменные')),group('Внутри функции','#d59a52',items('Локальные переменные'))]),
 group('Ввод и вывод','#579ddd',items('Ввод')),group('Управление','#d3b44e',[group('Условия и логика','#d3b44e',items('Логика')),group('Циклы','#4ca88d',items('Циклы'))]),group('Математика','#60b77e',items('Математика')),group('Текст','#ad83d5',items('Строки')),group('Коллекции','#d17eaa',['Списки','Словари','Множества и кортежи'].map(c=>group(c,'#d17eaa',items(c)))),group('Функции','#aa76cb',items('Функции')),group('Файлы','#6baeb9',items('Файлы')),group('Библиотеки','#7694b7',items('Библиотеки')),group('Расширенные','#a1aabb',['Встроенные функции','Исключения','Дополнительно'].map(c=>group(c,'#a1aabb',items(c))))]};
 const theme=Blockly.Theme.defineTheme('hybrid',{base:Blockly.Themes.Classic,componentStyles:{workspaceBackgroundColour:'#171d28',toolboxBackgroundColour:'#242c3a',toolboxForegroundColour:'#e5eaf4',flyoutBackgroundColour:'#303a4a',flyoutForegroundColour:'#fff',scrollbarColour:'#67758a',insertionMarkerColour:'#fff',insertionMarkerOpacity:.35}});
 toolbox.contents.push(group('ООП','#aa76cb',items('ООП')));
-if(hbpGroups.length)toolbox.contents.push({kind:'category',name:'Расширения',colour:195,contents:hbpGroups});
+if(hbpGroups.length)toolbox.contents.push({kind:'category',name:globalThis.HSLocale?.t('Расширения')??'Расширения',colour:195,contents:hbpGroups});
 const ws=Blockly.inject('canvas',{toolbox,theme,oneBasedIndex:false,trashcan:false,zoom:{controls:false,wheel:true,startScale:.9,maxScale:2,minScale:.3},move:{scrollbars:true,drag:true,wheel:false},grid:{spacing:24,length:2,colour:'#354155',snap:false}});
 const hsHistory=HSHistory.install(Blockly,ws,'hs-recent','hs-fav',['HS_FAV','HS_RECENT']);
 HSOOPContext.attach('python',Blockly,ws);

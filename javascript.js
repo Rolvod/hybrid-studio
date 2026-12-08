@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id), G=javascript.javascriptGenerator, O=jav
 const ask=(m,v='')=>studio.prompt(m,v), confirmAction=m=>studio.confirm(m), notify=m=>studio.alert(m);
 Blockly.dialog.setPrompt((m,v,cb)=>ask(m,v).then(cb,()=>cb(null)));Blockly.dialog.setConfirm((m,cb)=>confirmAction(m).then(cb));Blockly.dialog.setAlert((m,cb)=>notify(m).finally(()=>cb?.()));
 const specs=[], V=name=>({type:'input_value',name}), F=(name,text)=>({type:'field_input',name,text});
-function add(cat,id,label,args,output,generate,keywords,example){const type='js_'+id;Blockly.defineBlocksWithJsonArray([{type,message0:label,args0:args,colour:({Массивы:320,Строки:260,Математика:135,Объекты:300,Ввод:210,Функции:285,Библиотеки:220})[cat]||190,inputsInline:true,...(output?{output:null}:{previousStatement:null,nextStatement:null}),tooltip:example}]);G.forBlock[type]=(b,g)=>{const v=(n,d='undefined')=>g.valueToCode(b,n,O.NONE)||d,f=n=>b.getFieldValue(n);const c=generate(v,f,g);return output?[`(${c})`,O.ATOMIC]:c+'\n'};specs.push({cat,type,label,keywords,example});}
+function add(cat,id,label,args,output,generate,keywords,example){label=globalThis.HSLocale?.t(label)??label;const type='js_'+id;Blockly.defineBlocksWithJsonArray([{type,message0:label,args0:args,colour:({Массивы:320,Строки:260,Математика:135,Объекты:300,Ввод:210,Функции:285,Библиотеки:220})[cat]||190,inputsInline:true,...(output?{output:null}:{previousStatement:null,nextStatement:null}),tooltip:example}]);G.forBlock[type]=(b,g)=>{const v=(n,d='undefined')=>g.valueToCode(b,n,O.NONE)||d,f=n=>b.getFieldValue(n);const c=generate(v,f,g);return output?[`(${c})`,O.ATOMIC]:c+'\n'};specs.push({cat,type,label,keywords,example});}
 add('Ввод','print','вывести %1',[V('X')],false,v=>`console.log(${v('X')});`,'печать показать консоль print log вывод','console.log(x)');
 add('Ввод','input','ввести текст с подсказкой %1',[V('X')],true,(v,f,g)=>{g.definitions_.hs_input=`const hsReadline = require('node:fs');\nfunction hsInput(prompt) { process.stdout.write(String(prompt)); let s = ''; const b = Buffer.alloc(1); while (hsReadline.readSync(0,b,0,1,null) && b[0] !== 10) s += String.fromCharCode(b[0]); return Buffer.from(s,'latin1').toString('utf8').replace(/\\r$/, ''); }`;return `hsInput(${v('X','""')})`},'input ввод запросить спросить','hsInput(prompt)');
 for(const [id,label,method,kw] of [['push','добавить в массив','push','добавить добавиить список массив append положить закинуть дописать'],['unshift','добавить в начало массива','unshift','вставить начало список'],['remove','удалить по индексу','splice','удалить убрать массив список индекс']])add('Массивы',id,`${label} %1 значение %2`,[V('A'),V('X')],false,v=>`(${v('A','[]')}).${method}(${v('X')}${id==='remove'?', 1':''});`,kw,`items.${method}(x)`);
@@ -37,11 +37,11 @@ HSScope.install('javascript',Blockly,G,O,specs);
 for(let i=specs.length-1;i>=0;i--)if(HSContextRules.legacy(specs[i].type))specs.splice(i,1);
 const hbpGroups=HBP.boot('javascript',Blockly,G,O,specs);
 const catalog=[...specs,...Object.entries(names).map(([type,label])=>({type,label,keywords:label}))];
-const group=(name,colour,contents)=>({kind:'category',name,colour,contents});
+const group=(name,colour,contents)=>({kind:'category',name:globalThis.HSLocale?.t(name)??name,colour,contents});
 const items=cat=>[...(standard[cat]||[]),...specs.filter(s=>s.cat===cat).map(s=>s.type)].map(type=>({kind:'block',type}));
 const toolbox={kind:'categoryToolbox',contents:[
-{kind:'category',name:'Избранное',custom:'JS_FAV',colour:'#e4b65b'},{kind:'category',name:'Недавние',custom:'JS_RECENT',colour:'#8796ad'},
-group('Переменные','#d59a52',[{kind:'category',name:'Общие',custom:'VARIABLE'},group('Внутри функции','#d59a52',items('Локальные переменные'))]),
+{kind:'category',name:globalThis.HSLocale?.t('Избранное')??'Избранное',custom:'JS_FAV',colour:'#e4b65b'},{kind:'category',name:globalThis.HSLocale?.t('Недавние')??'Недавние',custom:'JS_RECENT',colour:'#8796ad'},
+group('Переменные','#d59a52',[{kind:'category',name:globalThis.HSLocale?.t('Общие')??'Общие',custom:'VARIABLE'},group('Внутри функции','#d59a52',items('Локальные переменные'))]),
 group('Ввод и вывод','#579ddd',items('Ввод')),
 group('Управление','#d3b44e',[group('Логика','#d3b44e',items('Логика')),group('Циклы','#4ca88d',items('Циклы'))]),
 group('Математика','#60b77e',items('Математика')),group('Текст','#ad83d5',items('Строки')),
