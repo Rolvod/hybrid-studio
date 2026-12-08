@@ -1,21 +1,20 @@
-# Hybrid Block Packs v1 (experimental)
+# Hybrid Block Packs
 
-Open Extensions in the matching language, select a JSON pack, optionally paste the separate translation JSON, then install and reload. See examples/random.hbp.json and examples/random.ru.json. Packs are stored locally per language. Install matching packs before opening projects on another machine. Python imports are generated automatically; JavaScript supports simple CommonJS module names. Only positional function calls are supported. Missing inputs become None/undefined. No automatic API discovery, dependency installation, package removal or project embedding yet. Only install trusted packs and libraries; generated programs execute when Run is pressed.
+A Hybrid Block Pack (HBP) maps a Python or JavaScript library API to blocks. In the Extensions manager for that language, select a pack JSON, optionally import its translation JSON, install it and reload the editor. The desktop runtime must have access to the underlying library. Installing the block definitions alone does not install the library.
 
-## 0.9.1 manager
-Install, update, export and remove packs; import translations independently; build positional call blocks with the form. Structural updates and removal are blocked when the current autosaved workspace contains the pack. Other saved projects are not scanned; retain matching JSON backups. Reload is required. No automatic API discovery yet.
+## Use a pack
 
-### Template downloads
-The manager exports a language-specific valid example pack with an optional `_guide` containing supported types, constraints and localization example for AI-assisted authoring. The guide is ignored by the generator. A separate translation template is also available. The parameter form shows an inline example.
+Start with the [random pack](examples/random.hbp.json) and its [Russian translation](examples/random.ru.json). The [Beautiful Soup example](examples/bs4.objects.hbp.json) shows how to describe objects. Install matching packs when moving a project to another device. Keep the pack JSON with project backups.
 
-## 0.9.2 discovery
-Python reads installed .py/.pyi source without importing the target. Native modules, reexports, decorators, async functions, variadic signatures and required keyword-only parameters are not supported. JavaScript reads a user-selected .d.ts file with a restricted line-based parser, not a complete TypeScript compiler. Only required positional arguments are generated. Review generated JSON before installation; discovery does not install dependencies.
+The manager can build, update, export and remove packs. Changes to a pack's structure and removal are blocked when it is used in the current autosaved workspace. Other saved projects may still depend on the old definitions.
 
-## 0.9.2.1
-Python discovery adds distribution aliases, common Linux paths, explicit reexports, constructors with explicit positional signatures and required/full positional variants. Variadic and keyword-only arguments are omitted rather than represented as sockets. Methods and decorators remain unsupported. No target package import during scanning.
+## Author blocks and translations
 
-## 0.9.3 INTERNATIONALISM
-Optional localization `_meta: {name, description}` controls category display. Translation templates cover every block and parameter. Save translation independently of installed pack. Original-name mode preserves translated search keywords. No automatic machine translation; use an external translator or edit JSON. Existing block IDs and generated calls remain unchanged.
+- Use positional parameters for function calls. Unconnected arguments become Python `None` or JavaScript `undefined`.
+- V2 supports `function`, `constructor`, `method` and `property`. Use `receiverType` for the object a member needs and `resultType` for the type returned. V1 packs remain supported.
+- The optional pack-level `startWith` array lists block IDs in the recommended order. Without it, the catalog uses known library entry points and relationships between blocks.
+- Export a pack or translation template from the manager. Translation JSON can supply category, block and parameter labels. Interface language and pack translation are independent.
 
-## HBP v2 objects
-See examples/bs4.objects.hbp.json. Optional kind: constructor, method, property, function. receiverType is the qualified class for member blocks; resultType is the qualified result class. Existing v1 packs remain accepted. Python static discovery includes directly declared undecorated methods; inheritance and dynamic APIs are not inferred. JS member packs can be authored manually.
+## Discover an API
+
+Python discovery reads installed Python source and stub files without importing the target package. It can find explicit reexports, constructors and directly declared undecorated methods. Review signatures, especially inherited members, dynamic APIs and keyword-only parameters. JavaScript discovery reads a selected TypeScript declaration file using a restricted parser. You can also author member blocks manually.

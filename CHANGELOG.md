@@ -1,3 +1,54 @@
+# Desktop changelog
+
+## 0.12.0-beta.2 — Block Atlas
+
+- Restored toolbox category icons in English and Kazakh. Localized editor actions, project empty states, context search, autosave, diagnostics and canvas controls.
+
+## 0.12.0-beta.1 — Block Atlas
+
+- Desktop block help pairs an example assembly with generated source. Context suggestions and ordered HBP catalogs help users choose their next block.
+- Added English and Kazakh interface choices alongside Russian. HBP translations follow the JSON selected for the extension.
+- Python, JavaScript and Lua windows show the same release name and package version.
+- Windows x64 Setup, Linux x64 AppImage and a Debian package for Linux Mint and Ubuntu.
+
+## 0.11.3-beta.1
+
+- Packaged the desktop beta for Windows and Linux with bundled Lua and a Python interpreter selection dialog.
+
+## 0.11.2.2 — CONTEXT[KOE] POLISH
+
+- Reuse shared Blockly previews for Lua context choices; dark socket selector, readable socket labels, keyboard navigation and contextual row metadata.
+
+## 0.11.2.1 — CONTEXT[KOE] EQUALITY
+
+- Socket plus markers, targeted picker, compatible automatic search insertion and native Blockly variable-length table constructor. Legacy three-slot tables remain loadable.
+
+## 0.11.2 — CONTEXT[KOE] TRINITY
+
+- Lua context picker suggests visible variables, enclosing function arguments, loop bindings, named function calls and table operations. Filter socket shapes and checks, group insertions for undo, roll back failed insertions. Add Russian/English search aliases.
+- Initial lexical/type heuristics; not full Lua semantic analysis.
+
+## 0.11.1.1 — VISUAL UNITY
+
+- Match Lua Blockly renderer (Geras), Classic theme component settings and workspace movement to the JavaScript editor. Add missing category colours. Preserve Lua's one-based indexing and existing block definitions.
+
+## 0.11.1 — FROM LUA WITH LÖVE
+
+- Readable Lua variable names, local declarations, functions, table operations, iteration, standard library blocks and require.
+- Lua executable fallback and language-aware project labels.
+
+## 0.11.0.2 — VARIABLE FIX
+
+- Connect Lua Blockly prompt, confirmation and alert dialogs to the existing Electron IPC dialogs before workspace initialization.
+
+## 0.11.0.1 — LUA AWAKENING
+
+- Reuse the desktop JavaScript shell, dark Blockly theme, SVG controls, persistent splitters, basic block search and project file handling for Lua. Lua semantic imports and HBP remain pending.
+
+## 0.11 — LUA AMATEURA (experimental)
+
+- Standalone Lua editor, basic blocks, generator, save/export and external Lua runtime. Project integration, HBP and semantic context pending.
+
 ## 0.10.5.1 — MORE SPACE
 
 - Resizable explorer, source panel and terminal with persistent layout, keyboard resizing and double-click reset.
