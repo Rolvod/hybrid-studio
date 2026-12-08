@@ -1,3 +1,7 @@
+## 0.12.0-beta.2 — Block Atlas
+
+- Restored toolbox category icons in English and Kazakh. Localized editor actions, project empty states, context search, autosave, diagnostics and canvas controls.
+
 ## 0.12.0-beta.1 — Block Atlas
 
 - Desktop block help pairs an example assembly with generated source. Context suggestions and ordered HBP catalogs help users choose their next block.

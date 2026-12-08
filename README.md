@@ -1,10 +1,10 @@
-# Hybrid Studio 0.12.0-beta.1 · Block Atlas
+# Hybrid Studio 0.12.0-beta.2 · Block Atlas
 
 Build Python, JavaScript and Lua programs with blocks, inspect their source and run them locally. Open block help with **?** to compare an assembly with the code it generates. Press **Ctrl+Space** for suggestions at the current socket.
 
 ## Install
 
-Choose an asset on the [release page](https://github.com/Rolvod/hybrid-studio/releases/tag/v0.12.0-beta.1).
+Choose an asset on the [release page](https://github.com/Rolvod/hybrid-studio/releases/tag/v0.12.0-beta.2).
 
 | System | Download and install |
 | --- | --- |

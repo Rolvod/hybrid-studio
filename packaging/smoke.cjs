@@ -42,6 +42,21 @@ async function main() {
       assert.match(output, /(?:js|lua|py)-ok/);
       assert.match(output, /\[exit 0\]/);
     }
+    for (const [locale, action, diagnostics] of [
+      ['kk', 'Көшірмесін жасау', 'Диагностика: айқын қате табылмады'],
+      ['en', 'Duplicate', 'Diagnostics: no obvious errors found']
+    ]) {
+      await page.locator('#hsInterfaceLanguage').selectOption(locale);
+      await page.waitForFunction(expected => document.documentElement.lang === expected &&
+        !!document.querySelector('#editbar button'), locale);
+      assert(await page.locator('#editbar').getByText(action, {exact:true}).count());
+      assert.equal(await page.locator('#diagnostics').textContent(), diagnostics);
+      const categories = page.locator('.blocklyToolboxCategoryLabel');
+      assert(await categories.count() > 0);
+      assert.equal(await categories.locator('svg.hsIcon').count(), await categories.count());
+    }
+    await page.locator('#hsInterfaceLanguage').selectOption('ru');
+    await page.waitForFunction(() => document.documentElement.lang === 'ru');
   } finally { await app.close(); }
 }
 main().catch(error => {console.error(error);process.exitCode=1});

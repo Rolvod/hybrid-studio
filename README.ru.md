@@ -1,10 +1,10 @@
-# Hybrid Studio 0.12.0-beta.1 · Block Atlas
+# Hybrid Studio 0.12.0-beta.2 · Block Atlas
 
 Визуальный редактор Python, JavaScript и Lua. Собирайте программу из блоков, смотрите исходный код и запускайте её на ПК. Кнопка «?» показывает пример сборки рядом с кодом этой же программы. Ctrl+Space открывает контекстный подбор блоков.
 
 ## Установка
 
-Скачайте сборку для своей системы на [странице выпуска](https://github.com/Rolvod/hybrid-studio/releases/tag/v0.12.0-beta.1).
+Скачайте сборку для своей системы на [странице выпуска](https://github.com/Rolvod/hybrid-studio/releases/tag/v0.12.0-beta.2).
 
 | Система | Что скачать и как открыть |
 | --- | --- |

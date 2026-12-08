@@ -10,19 +10,19 @@ function attach(lang,B,ws){
  }
  function context(b,classes){let method=null,cls=null;for(let x=b;x;x=x.getSurroundParent?.()){if(x.type===p+'constructor'||x.type===p+'method')method=x;if(x.type===p+'class'){cls=classes.get(f(x,'NAME'));break}}return {method,cls}}
  function variableClass(b,classes){if(b?.type!=='variables_get'&&b?.type!=='variables_set')return null;const id=f(b,'VAR'),assign=ws.getAllBlocks(false).filter(x=>x.type==='variables_set'&&f(x,'VAR')===id);if(!assign.length)return null;const names=assign.map(x=>{const v=input(x,'VALUE');return v?.type.startsWith(p+'new')?f(v,'NAME'):null});return names.every(x=>x&&x===names[0])?classes.get(names[0]):null}
- const button=document.createElement('button');button.textContent='＋ ООП: действия';document.getElementById('smartbar').append(button);
+ const button=document.createElement('button');button.textContent=HSLocale.t('＋ ООП: действия');document.getElementById('smartbar').append(button);
  button.onclick=()=>{
  document.getElementById('oopContext')?.remove();const selected=B.getSelected?.(),b=selected?.workspace===ws?selected:null,classes=scan(),ctx=context(b,classes),vc=variableClass(b,classes);
  const panel=document.createElement('section');panel.id='oopContext';panel.className='smartPanel';panel.style.maxHeight='75vh';panel.style.overflow='auto';const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;panel.append(n);return n};
- el('h3','ООП — действия по контексту');const close=el('button','Закрыть');close.onclick=()=>panel.remove();
+ el('h3',HSLocale.t('ООП — действия по контексту'));const close=el('button','Закрыть');close.onclick=()=>panel.remove();
  function offer(label,type,fields={},variable=null){
  const btn=el('button',label);btn.style.display='block';btn.style.margin='5px 0';btn.onclick=()=>{let block;B.Events.setGroup(true);try{block=ws.newBlock(p+type);for(const [k,v] of Object.entries(fields))block.setFieldValue(v,k);block.initSvg();block.render();if(variable){const get=ws.newBlock('variables_get');get.setFieldValue(variable,'VAR');get.initSvg();get.render();block.getInput('OBJ').connection.connect(get.outputConnection);}
  const conn=block.outputConnection||block.previousConnection;const targets=b?[...b.inputList.map(i=>i.connection),b.nextConnection].filter(x=>x&&!x.isConnected()):[];const target=conn&&targets.find(x=>ws.connectionChecker.canConnect(x,conn,false));if(target)target.connect(conn);else{const pos=b?.getRelativeToSurfaceXY()||{x:30,y:30};block.moveBy(pos.x+40,pos.y+80)}block.select();panel.remove()}catch(e){if(block&&!block.isDisposed())block.dispose(false);el('p',e.message)}finally{B.Events.setGroup(false)}};
  }
- if(ctx.method){el('h4','Переданные аргументы');for(const name of params(ctx.method))offer('Получить '+name,'param',{NAME:name});if(ctx.cls){el('h4','Данные этого объекта');for(const name of ctx.cls.props){offer('Получить '+name,'self_get',{NAME:name});offer('Изменить '+name,'self_set',{NAME:name})}}}
- if(vc){el('h4','Объект класса '+vc.name);const variable=f(b,'VAR');for(const name of vc.props){offer('Получить '+name,'get',{NAME:name},variable);offer('Изменить '+name,'set',{NAME:name},variable)}for(const m of vc.methods)if(m.args.length<=4){offer('Выполнить '+m.name+'('+m.args.join(', ')+')','call'+m.args.length+'_stmt',{NAME:m.name},variable);offer('Получить результат '+m.name,'call'+m.args.length,{NAME:m.name},variable)}}
- el('h4','Создать объект');for(const c of classes.values())if(c.args.length<=4)offer('Создать '+c.name+'('+c.args.join(', ')+')','new'+c.args.length,{NAME:c.name});
- if(!classes.size)el('p','Сначала создайте класс — шаблон объекта.');offer('Создать класс — шаблон объекта','class');if(ctx.cls&&!ctx.method){offer('При создании объекта','constructor');offer('Добавить действие объекта','method')}
+ if(ctx.method){el('h4',HSLocale.t('Переданные аргументы'));for(const name of params(ctx.method))offer(HSLocale.t('Получить ')+name,'param',{NAME:name});if(ctx.cls){el('h4',HSLocale.t('Данные этого объекта'));for(const name of ctx.cls.props){offer(HSLocale.t('Получить ')+name,'self_get',{NAME:name});offer(HSLocale.t('Изменить ')+name,'self_set',{NAME:name})}}}
+ if(vc){el('h4',HSLocale.t('Объект класса ')+vc.name);const variable=f(b,'VAR');for(const name of vc.props){offer(HSLocale.t('Получить ')+name,'get',{NAME:name},variable);offer(HSLocale.t('Изменить ')+name,'set',{NAME:name},variable)}for(const m of vc.methods)if(m.args.length<=4){offer(HSLocale.t('Выполнить ')+m.name+'('+m.args.join(', ')+')','call'+m.args.length+'_stmt',{NAME:m.name},variable);offer(HSLocale.t('Получить результат ')+m.name,'call'+m.args.length,{NAME:m.name},variable)}}
+ el('h4',HSLocale.t('Создать объект'));for(const c of classes.values())if(c.args.length<=4)offer(HSLocale.t('Создать ')+c.name+'('+c.args.join(', ')+')','new'+c.args.length,{NAME:c.name});
+ if(!classes.size)el('p',HSLocale.t('Сначала создайте класс — шаблон объекта.'));offer(HSLocale.t('Создать класс — шаблон объекта'),'class');if(ctx.cls&&!ctx.method){offer(HSLocale.t('При создании объекта'),'constructor');offer(HSLocale.t('Добавить действие объекта'),'method')}
  document.body.append(panel);
  };
 }
