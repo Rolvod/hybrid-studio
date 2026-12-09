@@ -27,3 +27,5 @@ Python discovery reads installed Python source and stub files without importing 
 4. To author directly in JSON, copy the exported project's `workspace` object to the target block's `exampleWorkspace`. Use one stack (up to 200 blocks), including its variables. Optionally provide `output` as a string describing the expected result. The downloadable Python and JavaScript templates include an example. The preview requires the block types used by the example to be installed.
 
 A text-only example can be supplied in `example`. Help prefers a block assembly, then a text example, then a known built-in lesson. A translation can supply the text example and expected output. For other extension blocks the help window states that an example has not yet been supplied.
+
+For AI-assisted authoring, attach the actual HBP pack and the [self-contained Pygame example](examples/pygame-clock-authoring.hbp.json). The example includes the block ID convention, built-in socket names and two complete help entries. Its reference section is also included in the desktop manager's downloadable AI template. Use the target pack's own block IDs when adapting the example.

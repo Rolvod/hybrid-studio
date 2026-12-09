@@ -116,6 +116,26 @@ function template(lang){
  }]}};
  blocks[0].output=py?'3.0':'3';
  pack._guide.rules.push('For each block provide a meaningful exampleWorkspace: copy workspace from an exported .hybrid.json project with one connected stack containing this block. Initialize receivers and show a realistic use. Optional output describes the expected result; never invent runtime measurements.');
+ pack._guide.exampleWorkspace={
+  destination:'Put exampleWorkspace on each blocks[] entry in the pack itself. The translation JSON is for labels, descriptions, text examples and expected output.',
+  shape:'Use {blocks:{languageVersion:0,blocks:[root]},variables:[{name:"clock",id:"clock_id"}]}. One connected root stack, at most 200 nodes, including the block being documented. variables may be omitted when unused.',
+  wiring:'A value or statement child goes in inputs.SOCKET.block. The following statement goes in next.block. Literal values and dropdown choices go in fields. Use {id:"clock_id"} for fields.VAR and declare that ID in workspace.variables.',
+  packBlockType:'Use hbp_ + pack.id with each dot replaced by _d_ + _ + block.id. For example python.clock and tick give hbp_python_d_clock_tick. Compute from the actual pack you are editing; do not reuse the sample IDs.',
+  extensionInputs:'Number parameters in declaration order: ARG0, ARG1, ... . Methods and properties also take OBJ. Connect a block that creates or reads an initialized receiver.',
+  builtins:{
+   controls_repeat_ext:'TIMES: numeric value; DO: first statement of loop body',
+   controls_whileUntil:'fields.MODE: WHILE or UNTIL; BOOL: condition; DO: body',
+   controls_if:'IF0: condition; DO0: body; for an else branch also set extraState:{hasElse:true} and use ELSE',
+   variables_set:'fields.VAR:{id:variableId}; VALUE: expression',
+   variables_get:'fields.VAR:{id:variableId}',
+   math_number:'fields.NUM: number',text:'fields.TEXT: string',
+   logic_boolean:'fields.BOOL: TRUE or FALSE',
+   logic_compare:'fields.OP: EQ, NEQ, LT, LTE, GT or GTE; inputs A and B',
+   [py?'hs_print':'js_print']:'X: expression to print'
+  },
+  verification:'Open help for the target block and compare its connected stack with the generated source. Run the example separately. output is optional expected output; do not invent exact frame times.'
+ };
+ if(py)pack._guide.exampleWorkspace.fullExample='https://raw.githubusercontent.com/Rolvod/hybrid-studio/lua-amateura/examples/pygame-clock-authoring.hbp.json';
  const language=root.HSLocale?.language;
  if(language==='en'||language==='kk'){
   pack._guide.translationInstructions=language==='kk'

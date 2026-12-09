@@ -11,3 +11,5 @@ for(const language of ['python','javascript']){
  block.exampleWorkspace.blocks.blocks[0].inputs.X.block.type='math_number';
  assert.throws(()=>H.validate(pack),/must contain/);
 }
+
+require('./qa/authoring-example.cjs');

@@ -1,0 +1,224 @@
+{
+  "format": "hybrid-block-pack",
+  "version": 2,
+  "id": "python.clock",
+  "language": "python",
+  "library": "pygame",
+  "blocks": [
+    {
+      "id": "create",
+      "kind": "constructor",
+      "function": "pygame.time.Clock",
+      "resultType": "pygame.time.Clock",
+      "parameters": [],
+      "returns": "any",
+      "description": "Создаёт часы один раз перед циклом. В каждой итерации используется тот же объект.",
+      "exampleWorkspace": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "variables_set",
+              "fields": {
+                "VAR": {
+                  "id": "clock_id"
+                }
+              },
+              "inputs": {
+                "VALUE": {
+                  "block": {
+                    "type": "hbp_python_d_clock_create"
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "controls_repeat_ext",
+                  "inputs": {
+                    "TIMES": {
+                      "block": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 3
+                        }
+                      }
+                    },
+                    "DO": {
+                      "block": {
+                        "type": "variables_set",
+                        "fields": {
+                          "VAR": {
+                            "id": "elapsed_id"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "hbp_python_d_clock_tick",
+                              "inputs": {
+                                "OBJ": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "clock_id"
+                                      }
+                                    }
+                                  }
+                                },
+                                "ARG0": {
+                                  "block": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 60
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "variables": [
+          {
+            "name": "clock",
+            "id": "clock_id"
+          },
+          {
+            "name": "elapsed_ms",
+            "id": "elapsed_id"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tick",
+      "kind": "method",
+      "function": "tick",
+      "receiverType": "pygame.time.Clock",
+      "parameters": [
+        {
+          "name": "fps",
+          "type": "integer"
+        }
+      ],
+      "returns": "integer",
+      "description": "Один вызов на кадр ограничивает частоту обновления. В elapsed_ms сохраняется время между вызовами в миллисекундах.",
+      "exampleWorkspace": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "variables_set",
+              "fields": {
+                "VAR": {
+                  "id": "clock_id"
+                }
+              },
+              "inputs": {
+                "VALUE": {
+                  "block": {
+                    "type": "hbp_python_d_clock_create"
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "controls_repeat_ext",
+                  "inputs": {
+                    "TIMES": {
+                      "block": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 3
+                        }
+                      }
+                    },
+                    "DO": {
+                      "block": {
+                        "type": "variables_set",
+                        "fields": {
+                          "VAR": {
+                            "id": "elapsed_id"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "hbp_python_d_clock_tick",
+                              "inputs": {
+                                "OBJ": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "clock_id"
+                                      }
+                                    }
+                                  }
+                                },
+                                "ARG0": {
+                                  "block": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 60
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "variables": [
+          {
+            "name": "clock",
+            "id": "clock_id"
+          },
+          {
+            "name": "elapsed_ms",
+            "id": "elapsed_id"
+          }
+        ]
+      }
+    }
+  ],
+  "_guide": {
+    "purpose": "Учебный пакет для автора: перенесите структуру в свой HBP, сохранив его реальные ID. Поле fullExample указывает на этот же файл.",
+    "exampleWorkspace": {
+      "destination": "Put exampleWorkspace on each blocks[] entry in the pack itself. The translation JSON is for labels, descriptions, text examples and expected output.",
+      "shape": "Use {blocks:{languageVersion:0,blocks:[root]},variables:[{name:\"clock\",id:\"clock_id\"}]}. One connected root stack, at most 200 nodes, including the block being documented. variables may be omitted when unused.",
+      "wiring": "A value or statement child goes in inputs.SOCKET.block. The following statement goes in next.block. Literal values and dropdown choices go in fields. Use {id:\"clock_id\"} for fields.VAR and declare that ID in workspace.variables.",
+      "packBlockType": "Use hbp_ + pack.id with each dot replaced by _d_ + _ + block.id. For example python.clock and tick give hbp_python_d_clock_tick. Compute from the actual pack you are editing; do not reuse the sample IDs.",
+      "extensionInputs": "Number parameters in declaration order: ARG0, ARG1, ... . Methods and properties also take OBJ. Connect a block that creates or reads an initialized receiver.",
+      "builtins": {
+        "controls_repeat_ext": "TIMES: numeric value; DO: first statement of loop body",
+        "controls_whileUntil": "fields.MODE: WHILE or UNTIL; BOOL: condition; DO: body",
+        "controls_if": "IF0: condition; DO0: body; for an else branch also set extraState:{hasElse:true} and use ELSE",
+        "variables_set": "fields.VAR:{id:variableId}; VALUE: expression",
+        "variables_get": "fields.VAR:{id:variableId}",
+        "math_number": "fields.NUM: number",
+        "text": "fields.TEXT: string",
+        "logic_boolean": "fields.BOOL: TRUE or FALSE",
+        "logic_compare": "fields.OP: EQ, NEQ, LT, LTE, GT or GTE; inputs A and B",
+        "hs_print": "X: expression to print"
+      },
+      "verification": "Open help for the target block and compare its connected stack with the generated source. Run the example separately. output is optional expected output; do not invent exact frame times.",
+      "fullExample": "https://raw.githubusercontent.com/Rolvod/hybrid-studio/lua-amateura/examples/pygame-clock-authoring.hbp.json"
+    }
+  }
+}
