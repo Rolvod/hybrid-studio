@@ -4,6 +4,17 @@
 
 Build Python, JavaScript and Lua programs with blocks, inspect their source and run them locally. Open block help with **?** to compare an assembly with the code it generates. Press **Ctrl+Space** for suggestions at the current socket.
 
+![Hybrid Studio editor showing a repeat block, the generated Python and terminal output](assets/screenshots/editor-en.png)
+
+The loop prints “Сәлем!” three times. The generated Python appears on the right and the output below.
+
+<details>
+<summary>See the block guide for a repeat loop</summary>
+
+![See the block guide for a repeat loop](assets/screenshots/help-en.png)
+
+</details>
+
 ## Install
 
 Choose an asset on the [release page](https://github.com/Rolvod/hybrid-studio/releases/tag/v0.12.0-beta.2).
