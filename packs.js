@@ -8,6 +8,23 @@ function validate(p){
  if(p.language==='javascript'&&p.library&&!ident.test(p.library))throw Error('JS library must be a simple identifier');
  const seen=new Set();
  for(const b of p.blocks){if(!ident.test(b.id||'')||seen.has(b.id)||!dotted.test(b.function||'')||!Array.isArray(b.parameters)||b.parameters.length>20||!Object.hasOwn(types,b.returns))throw Error('Invalid block: '+b.id);seen.add(b.id);
+ if(b.exampleWorkspace!==undefined){
+  const roots=b.exampleWorkspace?.blocks?.blocks;
+  if(!Array.isArray(roots)||roots.length!==1)throw Error('Example needs one connected stack: '+b.id);
+  const target=key(p)+b.id;
+  const pending=[roots[0]];
+  let found=false,count=0;
+  while(pending.length){
+   const block=pending.pop();
+   if(!block||typeof block.type!=='string'||++count>200)throw Error('Invalid example stack: '+b.id);
+   if(block.type===target)found=true;
+   for(const input of [...Object.values(block.inputs||{}),block.next]){
+    if(input?.block)pending.push(input.block);
+    if(input?.shadow)pending.push(input.shadow);
+   }
+  }
+  if(!found)throw Error('Example must contain '+target);
+ }
  const names=new Set();for(const a of b.parameters){if(!ident.test(a.name||'')||names.has(a.name)||!Object.hasOwn(types,a.type)||a.type==='void')throw Error('Invalid parameter');names.add(a.name);}
  if(b.kind!==undefined&&!['function','constructor','method','property'].includes(b.kind))throw Error('Invalid kind');
  if(b.receiverType!==undefined&&!dotted.test(b.receiverType))throw Error('Invalid receiver type');
@@ -93,6 +110,12 @@ function template(lang){
  if(py)blocks[2].id='isfinite';
  const pack={format:'hybrid-block-pack',version:2,id:py?'python.math.example':'javascript.math.example',language:lang,library:py?library:'',blocks,
  _guide:{purpose:'Generate a valid HBP v1 JSON for the requested library using real documented API names. Remove this optional guide in the final pack.',types:['number','integer','string','boolean','array','any','void'],rules:['Use unique ASCII identifier block IDs and parameter names. Pack ID and function names may be dotted identifiers.','One pack per language and library. For Python library is the import path; for JavaScript it is a simple CommonJS module identifier or empty for globals.','Functions must start with library plus a dot when library is set.','Positional calls only. HBP v2 supports kind constructor, method, property; methods/properties use simple function name and receiverType (qualified class name), constructors use qualified function name, resultType identifies returned class. No executable templates.','Use void only for statement results, never parameters. Empty parameters array means no arguments.','Do not invent API functions. Missing inputs generate None or undefined. Libraries must already be installed in the runtime.','Return a separate localization JSON keyed by block ID. Do not translate function or parameter identifiers.'],localizationExample:{sqrt:{name:t('Квадратный корень'),description:t('Возвращает квадратный корень числа'),parameters:{x:t('число')},keywords:[t('корень'),'sqrt']}}}};
+ const exampleType=key(pack)+'sqrt';
+ blocks[0].exampleWorkspace={blocks:{languageVersion:0,blocks:[{
+  type:py?'hs_print':'js_print',inputs:{X:{block:{type:exampleType,inputs:{ARG0:{block:{type:'math_number',fields:{NUM:9}}}}}}}
+ }]}};
+ blocks[0].output=py?'3.0':'3';
+ pack._guide.rules.push('For each block provide a meaningful exampleWorkspace: copy workspace from an exported .hybrid.json project with one connected stack containing this block. Initialize receivers and show a realistic use. Optional output describes the expected result; never invent runtime measurements.');
  const language=root.HSLocale?.language;
  if(language==='en'||language==='kk'){
   pack._guide.translationInstructions=language==='kk'
@@ -102,6 +125,9 @@ function template(lang){
  return pack;
 }
 
+function structuralJSON(pack){
+ return JSON.stringify({...pack,blocks:pack.blocks.map(({exampleWorkspace,example,output,...definition})=>definition)});
+}
 function manager(lang){
  const button=document.createElement('button');button.textContent=root.HSLocale?.t('Расширения')??'Расширения';document.querySelector('header').append(button);
  button.onclick=()=>{
@@ -126,9 +152,25 @@ function manager(lang){
  function file(label,target){el('label',label);const f=el('input');f.type='file';f.accept='.json';f.onchange=async()=>{try{if(f.files[0])target.value=await f.files[0].text()}catch(e){fail(e)}}}
  file('Загрузить пакет',input);file('Загрузить перевод',loc);
  function parsed(){const pack=validate(JSON.parse(input.value));if(pack.language!==lang)throw Error('Неверный язык');const locale=loc.value.trim()?JSON.parse(loc.value):{};if(!locale||typeof locale!=='object'||Array.isArray(locale)||Object.values(locale).some(v=>!v||typeof v!=='object'||Array.isArray(v)))throw Error('Неверный формат перевода');return {pack,locale:validateLocale(pack,locale)}}
+ const exampleFile=el('input');exampleFile.type='file';exampleFile.accept='.json';exampleFile.hidden=true;
+ btn('Добавить пример из проекта',()=>exampleFile.click());
+ exampleFile.onchange=async()=>{
+  try{
+   const {pack}=parsed(),project=JSON.parse(await exampleFile.files[0].text());
+   if((project.language||project.lang||'python')!==lang)throw Error('Неверный язык проекта');
+   const id=await studio.prompt('ID блока для авторского примера',pack.blocks[0].id);
+   if(id===null)return;
+   const block=pack.blocks.find(item=>item.id===id);
+   if(!block)throw Error('Неизвестный ID блока');
+   if(!project.workspace)throw Error('Выберите экспортированный .hybrid.json');
+   block.exampleWorkspace=project.workspace;
+   validate(pack);input.value=JSON.stringify(pack,null,2);
+   status.textContent='Пример добавлен. Сохраните пакет кнопкой «Установить / обновить».';
+  }catch(e){fail(e)}finally{exampleFile.value=''}
+ };
  btn('Шаблон перевода текущего пакета',()=>{try{const e=parsed();download(e.pack.id+'.translation.json',translationTemplate(e.pack,e.locale))}catch(e){fail(e)}});el('small','Для ИИ: переведите только значения name, description, parameters и keywords. Не меняйте ключи JSON. _meta задаёт название и описание категории.');btn('Сохранить только перевод',()=>{try{const p=validate(JSON.parse(input.value)),old=entries.find(x=>x.pack.id===p.id);if(!old)throw Error('Сначала установите пакет');const locale=validateLocale(old.pack,JSON.parse(loc.value||'{}'));persist(entries.map(x=>x===old?{pack:old.pack,locale}:x))}catch(e){fail(e)}});btn('Проверить',()=>{try{parsed();status.textContent='JSON корректен'}catch(e){fail(e)}});
  btn('Экспорт JSON',()=>{try{const e=parsed();download(e.pack.id+'.hbp.json',e.pack);download(e.pack.id+'.translation.json',e.locale)}catch(e){fail(e)}});
- btn('Установить / обновить',async()=>{try{const e=parsed(),old=entries.find(x=>x.pack.id===e.pack.id);if(entries.some(x=>x!==old&&key(x.pack)===key(e.pack)))throw Error('Конфликт ID');if(old&&active(old.pack)&&JSON.stringify(old.pack)!==JSON.stringify(e.pack))throw Error('Сначала уберите блоки пакета из текущего проекта. Перевод можно обновлять отдельно.');if(old&&!await studio.confirm('Обновить '+e.pack.id+'?'))return;persist([...entries.filter(x=>x!==old),e])}catch(e){fail(e)}});
+ btn('Установить / обновить',async()=>{try{const e=parsed(),old=entries.find(x=>x.pack.id===e.pack.id);if(entries.some(x=>x!==old&&key(x.pack)===key(e.pack)))throw Error('Конфликт ID');if(old&&active(old.pack)&&structuralJSON(old.pack)!==structuralJSON(e.pack))throw Error('Сначала уберите блоки пакета из текущего проекта. Перевод можно обновлять отдельно.');if(old&&!await studio.confirm('Обновить '+e.pack.id+'?'))return;persist([...entries.filter(x=>x!==old),e])}catch(e){fail(e)}});
  const auto=el('details');el('summary','Автоматический импорт библиотеки',auto);const moduleName=field('Имя библиотеки',lang==='python'?'statistics':'example',auto);el('small',lang==='python'?'Чтение исходников Python без импорта модуля.':'Выберите локальный файл деклараций .d.ts. Поддерживаются простые экспортируемые функции.',auto);
  const scan=btn('Найти функции',async()=>{scan.disabled=true;try{const requested=moduleName.value.trim(),data=await studio.discover(lang,requested);if(!data)return;const lib=data.module||requested;if(!data.blocks.length)throw Error('Поддерживаемые функции не найдены. Используйте шаблон или конструктор.');const pack=validate({format:'hybrid-block-pack',version:1,id:lang+'.'+lib+'.auto',language:lang,library:lib,blocks:data.blocks});load({pack,locale:data.locale});status.textContent='Найдено: '+data.blocks.length+'. Пропущено: '+data.skipped.length+'. Проверьте JSON перед установкой. Варианты _full включают необязательные позиционные аргументы. Именованные и вариативные аргументы пока не добавляются. '+data.skipped.slice(0,8).join('; ')+''}catch(e){fail(e)}finally{scan.disabled=false}},auto);
  const builder=el('details');el('summary','Конструктор блоков',builder);const pid=field('ID пакета','custom.demo',builder),lib=field('Библиотека (необязательно)','',builder),rows=el('div','',builder);

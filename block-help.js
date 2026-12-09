@@ -92,7 +92,24 @@ function blockPreview(B,dialog,node,lang,close){
   function link(a,b){a.nextConnection.connect(b.previousConnection);return b}
   const fn=pack?.function,receiver=pack?.receiverType?.split('.').pop();
   const bs4=lang==='python'&&(fn==='bs4.BeautifulSoup'||fn==='get_text'&&receiver==='Tag'||fn==='select_one'&&receiver==='BeautifulSoup');
-  if(bs4){
+  const translation=packs.get(node.type)?.translation;
+  const exampleText=translation?.example||pack?.example;
+  if(pack?.exampleWorkspace){
+   b.dispose(false);
+   B.serialization.workspaces.load(pack.exampleWorkspace,w);
+   top=w.getTopBlocks(false)[0];
+   const pos=top.getRelativeToSurfaceXY();top.moveBy(-pos.x,-pos.y);
+   output=translation?.output||pack.output;
+  }else if(typeof exampleText==='string'&&exampleText.trim()){
+   code.textContent=exampleText;
+   const note=document.createElement('p');note.textContent=tr('Авторский пример дан в виде кода.');scroll.replaceChildren(note);
+   section(source,'Вывод примера',translation?.output||pack.output);w.dispose();return;
+  }else if(lang==='python'&&fn==='tick'&&pack.receiverType==='pygame.time.Clock'&&pack.parameters.length===1){
+   top=assign('clock',make('hs_expr',{CODE:'pygame.time.Clock()'}));
+   const frames=link(top,make('controls_repeat_ext'));
+   plug(frames,'TIMES',num(3));plug(b,'OBJ',variable('clock'));plug(b,'ARG0',num(60));
+   plug(frames,'DO',assign('elapsed_ms',b));
+  }else if(bs4){
    function exampleCall(name,owner,args,fallback){
     const entry=[...packs].find(([type,{block}])=>B.Blocks[type]&&block.function===name&&(!owner||block.receiverType?.split('.').pop()===owner));
     const call=name===fn?b:entry?make(entry[0]):null;
@@ -167,6 +184,9 @@ function blockPreview(B,dialog,node,lang,close){
    const cls=make(prefix+'oop_class',{NAME:'Player'}),name='name';
    b.setFieldValue(name,'PARAMS');const assign=make(prefix+'oop_self_set',{NAME:name});
    plug(assign,'VALUE',make(prefix+'oop_param',{NAME:name}));plug(b,'BODY',assign);plug(cls,'BODY',b);top=cls;
+  }else if(pack){
+   w.dispose();tabs.remove();pair.replaceChildren();
+   const note=document.createElement('p');note.textContent=tr('Для этого блока пока нет примера.');pair.append(note);return;
   }else{
    for(const i of [...b.inputList]){
     if(!i.connection)continue;

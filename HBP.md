@@ -18,3 +18,12 @@ The manager can build, update, export and remove packs. Changes to a pack's stru
 ## Discover an API
 
 Python discovery reads installed Python source and stub files without importing the target package. It can find explicit reexports, constructors and directly declared undecorated methods. Review signatures, especially inherited members, dynamic APIs and keyword-only parameters. JavaScript discovery reads a selected TypeScript declaration file using a restricted parser. You can also author member blocks manually.
+
+## Author a block's help example (desktop development build)
+
+1. Install the pack and open a separate, empty project in its language. Build one connected stack containing the block you are explaining. Include setup, meaningful inputs and a visible effect. Run it yourself.
+2. Save that visual project as `.hybrid.json`. Open Extensions, edit the installed pack and choose **Add example from project** on the import/JSON page. Choose the project and enter the target block ID from the pack.
+3. Apply **Install / update**. Open **?** on the block. Help renders the author's stack in a separate read-only workspace and generates its code without executing it. Export the updated pack JSON to share the example.
+4. To author directly in JSON, copy the exported project's `workspace` object to the target block's `exampleWorkspace`. Use one stack (up to 200 blocks), including its variables. Optionally provide `output` as a string describing the expected result. The downloadable Python and JavaScript templates include an example. The preview requires the block types used by the example to be installed.
+
+A text-only example can be supplied in `example`. Help prefers a block assembly, then a text example, then a known built-in lesson. A translation can supply the text example and expected output. For other extension blocks the help window states that an example has not yet been supplied.
